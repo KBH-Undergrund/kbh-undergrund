@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=056b58c2-0e23-4bfa-afcb-279f0d6c2ea6
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=056b58c2-0e23-4bfa-afcb-279f0d6c2ea6
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>KBH UNDERGRUND</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png?v=3" type="image/png">
+<link rel="apple-touch-icon" href="icon.png?v=3">
+<link rel="shortcut icon" href="icon.png?v=3" type="image/png">
+<meta name="theme-color" content="#101012">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="KBH Undergrund">
+<script>
+["leaflet.css","leaflet.js"].forEach(f=>{const u="https://cdn.jsdelivr.net"+"/npm/leaflet@1.9.4/dist/"+f,e=document.createElement(f.endsWith(".js")?"script":"link");if(f.endsWith(".js")){e.src=u;e.onload=()=>{if(typeof showMap!=="undefined"&&showMap)drawMap();};}else{e.rel="stylesheet";e.href=u;}document.head.appendChild(e);});
+</script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { background: #101012; color: #eae8e3; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.45; }
+  .shell { max-width: 480px; margin: 0 auto; background: #141417; min-height: 100vh; border-left: 1px solid #28282e; border-right: 1px solid #28282e; display: flex; flex-direction: column; }header { padding: calc(14px + env(safe-area-inset-top)) 15px 13px; border-bottom: 1px solid #2a2a30; background: #101012; position: sticky; top: 0; z-index: 50; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  h1 { font-family: monospace; background: #d89b3c; color: #141416; padding: 6px 10px; font-size: 0.98rem; font-weight: 900; border-radius: 10px; letter-spacing: -0.3px; white-space: nowrap; }
+  .btn { background: #202026; color: #e2e0da; border: 1px solid #35353e; padding: 6px 9px; font-family: monospace; font-weight: 700; font-size: 0.69rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; border-radius: 9px; transition: all 0.15s; white-space: nowrap; }
+  .btn:hover { background: #2a2a32; }
+  .btn.y { background: rgba(216,155,60,0.12); border-color: rgba(216,155,60,0.45); color: #e2aa52; }
+  .btn.g { background: rgba(72,148,116,0.14); border-color: rgba(72,148,116,0.45); color: #68b896; }
+  .btn.g.on { background: #489474; color: #111614; border-color: #489474; }
+  .sub { font-size: 0.76rem; color: #9a9894; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; }
+  nav { display: grid; grid-template-columns: repeat(5, 1fr); border-bottom: 1px solid #2a2a30; background: #16161a; padding: 6px 8px 6px; gap: 5px; }
+  .nbtn { background: #1b1b20; border: 1px solid transparent; color: #989690; padding: 9px 3px; font-family: monospace; font-weight: 700; font-size: 0.69rem; cursor: pointer; border-radius: 9px; transition: all 0.15s; }
+  .nbtn.active { background: #24211b; color: #e2aa52; border-color: rgba(216,155,60,0.5); }
+  .filters { padding: 12px 15px; border-bottom: 1px solid #26262c; background: #16161a; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  select, input, textarea { width: 100%; background: #1e1e24; color: #eae8e3; border: 1px solid #32323a; padding: 9px 10px; font-family: inherit; font-size: 0.8rem; border-radius: 10px; outline: none; }
+  select:focus, input:focus, textarea:focus { border-color: rgba(216,155,60,0.6); }
+  main { padding: 15px; flex: 1; }
+  .head { font-family: monospace; font-size: 0.78rem; color: #9a9894; padding-bottom: 10px; margin-bottom: 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid #26262c; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; background: rgba(72,148,116,0.18); color: #68b896; border: 1px solid rgba(72,148,116,0.45); padding: 4px 10px; border-radius: 20px; font-size: 0.71rem; font-weight: 700; cursor: pointer; }
+  .card { background: #1c1c21; border: 1px solid #2e2e36; border-left: 3px solid #7da6c4; padding: 15px; margin-bottom: 13px; cursor: pointer; border-radius: 13px; transition: border-color 0.15s, background 0.15s; }
+  .card:hover { border-color: #42424d; background: #202026; }
+  .card.feat { border: 1px solid rgba(216,155,60,0.55); border-left: 4px solid #d89b3c; background: #211f1b; }
+  .rib { display: inline-block; background: #d89b3c; color: #141416; font-family: monospace; font-size: 0.66rem; font-weight: 900; padding: 3px 9px; margin-bottom: 8px; border-radius: 7px; }
+  .meta { display: flex; justify-content: space-between; align-items: center; font-family: monospace; font-size: 0.75rem; color: #a8a6a0; margin-bottom: 7px; font-weight: 700; }
+  .tag { border: 1px solid #383842; padding: 4px 9px; color: #dcdad4; background: #24242b; font-family: monospace; font-size: 0.69rem; font-weight: 700; border-radius: 8px; }
+  .tag.free { background: #489474; color: #101412; border-color: #489474; cursor: pointer; font-weight: 800; }
+  .tag.free:hover { background: #55a684; }
+  h2 { font-size: 1.03rem; font-weight: 800; margin-bottom: 6px; line-height: 1.32; color: #f2f0eb; }
+  .ven { font-size: 0.85rem; margin-bottom: 4px; color: #dcdad4; font-weight: 600; }
+  .crw { font-size: 0.78rem; color: #9a9894; margin-bottom: 10px; }
+  .crw span { color: #e2aa52; text-decoration: underline; text-underline-offset: 2px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .gtag { font-family: monospace; font-size: 0.69rem; border: 1px solid rgba(216,155,60,0.35); background: rgba(216,155,60,0.08); padding: 3px 9px; color: #dfb062; border-radius: 8px; }
+  .det { display: none; margin-top: 13px; padding-top: 13px; border-top: 1px solid #2b2b33; }
+  .card.open .det { display: block; }
+  .maplink { display: inline-flex; align-items: center; gap: 6px; color: #e2aa52; font-size: 0.81rem; font-weight: 600; text-decoration: none; background: #24242b; border: 1px solid #353540; padding: 7px 11px; border-radius: 9px; margin-bottom: 11px; }
+  .acts { display: flex; flex-wrap: wrap; gap: 7px; }
+  .bigbtn { width: 100%; background: #d89b3c; color: #141416; border: none; padding: 12px; font-family: monospace; font-weight: 900; font-size: 0.84rem; cursor: pointer; margin-top: 6px; border-radius: 11px; }
+  .bigbtn.grn { background: #489474; color: #101412; }
+  .fg { margin-bottom: 11px; }
+  label { display: block; font-family: monospace; font-size: 0.72rem; color: #9a9894; margin-bottom: 4px; }
+  footer { padding: 20px 15px 30px; border-top: 1px solid #26262c; text-align: center; font-size: 0.75rem; color: #7e7c78; }
+  footer button { background: none; border: none; color: #9a9894; font-family: monospace; font-size: 0.73rem; text-decoration: underline; cursor: pointer; margin-top: 6px; }
+  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 50; padding: 20px 14px; overflow-y: auto; }
+  .mbox { max-width: 440px; margin: 0 auto; background: #1c1c21; border: 1px solid #383842; padding: 18px; border-radius: 15px; }
+  .box { border: 1px solid #2e2e36; padding: 14px; margin-top: 12px; background: #16161a; border-radius: 11px; }
+  #gMap { position: relative; overflow: hidden; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="top">
+      <h1>KBH UNDERGRUND</h1>
+      <div style="display:flex;gap:5px;">
+        <button class="btn g" id="supBtn">⚡ STØT</button>
+        <button class="btn y" id="buyBtn">★ TILKØB</button>
+        <button class="btn" id="langBtn">EN</button>
+      </div>
+    </div>
+    <div class="sub"><span id="subTxt">Koncerter uden om Ticketmaster &amp; Billetto</span><span id="supTag" style="color:#68d8a1;font-weight:700;display:none;">★ SUPPORTER</span></div>
+  </header>
+   <nav>
+    <button class="nbtn active" data-t="events" id="nEv">KONCERTER</button>
+    <button class="nbtn" data-t="venues" id="nVen">STEDER</button>
+    <button class="nbtn" data-t="crews" id="nCr">ARRANGØRER</button>
+    <button class="nbtn" data-t="forum" id="nFor">OPSLAG</button>
+    <button class="nbtn" data-t="tip" id="nTip">TIP OS</button>
+  </nav>
+  <div class="filters" id="fBar">
+    <select id="fDate"></select><select id="fDist"></select><select id="fGen"></select><select id="fCrew"></select>
+  </div>
+  <main id="app"></main>
+<footer>
+  <div>KBH UNDERGRUND · 100% DIY</div>
+  <div style="margin-top:6px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap;">
+    <button id="pwaFootBtn" onclick="openPwa()">📲 Gem som app på mobilen</button>
+    <button id="admFootBtn" onclick="openAdm()">🔒 Redaktør / Admin</button>
+  </div>
+</footer>
+</div>
+<div class="modal" id="supMod"><div class="mbox" id="supBody"></div></div>
+<script>
+const PIN = "1312";
+let SET = Object.assign({ mp: "7412TN", sp: "29", sc: "DIY2026", fp: "100" }, JSON.parse(localStorage.getItem("ug_set_v16") || "{}"));
+let lang = localStorage.getItem("ug_lang") || "da";
+let tab = "events", sub = "ev", editor = false, sup = localStorage.getItem("ug_sup") === "1";
+let favs = JSON.parse(localStorage.getItem("ug_fav") || "[]");
+let myGoing = JSON.parse(localStorage.getItem("ug_mygoing") || "[]");
+let goingCnt = JSON.parse(localStorage.getItem("ug_goingcnt") || "{}");
+let openC = {}, fD = "ALL", fB = "ALL", fG = "ALL", fC = "ALL", fFree = false;
+
+const GENRES = ["Punk","Metal","Rock","Rap / Hip-Hop","DJ / Club","Eksperimentelt","Singer-songwriter","Reggae / Dub","Andet"];
+const DISTS = ["København K","Vesterbro","Nørrebro","Østerbro","Nordvest","Christiania","Amager","Frederiksberg","Valby","Vanløse","Refshaleøen","Storkøbenhavn"];
+
+let VENUES = JSON.parse(localStorage.getItem("ug_ven_v19") || "null") || [
+  {name:"Daisy Kunstbar",dist:"Vesterbro",adr:"Istedgade 44, 1650 Kbh V",vibe:"Intim og uhøjtidelig kunstbar på Istedgade med skæve koncerter, singer-songwriter, poesi og eksperimenterende lyd.",vibeEn:"Intimate, unpretentious art bar on Istedgade hosting offbeat gigs, singer-songwriters, poetry, and experimental sound.",g:["Singer-songwriter","Eksperimentelt","Punk"]},
+      {name:"MUVE Stage",dist:"Vesterbro",adr:"Enghavevej 80, 2450 København SV",vibe:"Foreningsdrevet vækstlagsscene under Musikforeningen Vesterbro (MUVE) med fokus på nye bands, koncerter og kulturelle initiativer.",vibeEn:"Association-run grassroots venue by Musikforeningen Vesterbro (MUVE) dedicated to emerging bands, gigs and cultural events.",g:["Rock","Indie","Vækstlag"],url:"https://www.musikforeningenvesterbro.dk/muvestage"},
+  {name:"Basement",dist:"Vesterbro",adr:"Enghavevej 42, 1674 Kbh V",vibe:"Råt underjordisk kulturhus og spillested under VEGA med lav scene, tæt gulv og stærk DIY-profil inden for punk, hardcore og indie.",vibeEn:"Raw underground cultural venue beneath VEGA with a low stage, tight floor, and a strong DIY punk, hardcore, and indie profile.",g:["Punk","Punk","Rock","Metal"]},
+  {name:"Mayhem",dist:"Østerbro",adr:"Ragnhildgade 1, 2100 Kbh Ø",vibe:"Kunstnerdrevet eksperimentalscene i en rå industrihal. Fokus på noise, industriel, avantgarde, fri improvisation og punk.",vibeEn:"Artist-run experimental venue in a raw industrial hall focusing on noise, industrial, avant-garde, free improv, and punk.",g:["Eksperimentelt","Eksperimentelt","Punk","Eksperimentelt"]},
+  {name:"Byens Lys",dist:"Christiania",adr:"Fabriksområdet 99, Christiania",vibe:"Christianias historiske fristeds-biograf med bløde sæder, varm stemning og koncerter i spændingsfeltet mellem psych, stoner, ambient og undergrunds-hiphop.",vibeEn:"Christiania's historic Freetown cinema with plush seats, warm vibes, and gigs spanning psych, stoner, ambient, and underground hip-hop.",g:["Rock","Rock","Rap / Hip-Hop","Eksperimentelt"]},
+  {name:"BumZen Collective",dist:"Nørrebro",adr:"Baldersgade 20-22, 2000 Kbh N",vibe:"Autonomt kollektiv og kælderscene kendt for støttekoncerter, vegansk folkekøkken, rå punk, hardcore og politisk hiphop.",vibeEn:"Autonomous collective and basement venue known for benefit gigs, vegan community kitchens, raw punk, hardcore, and political hip-hop.",g:["Punk","Metal","Rap / Hip-Hop"]},
+  {name:"Bolsjefabrikken",dist:"Østerbro",adr:"Ragnhildgade 1, Nordvest",vibe:"Brugerstyret kulturfabrik og værkstedsfællesskab med høj energi, DIY-koncerter, metal, punk og natklub.",vibeEn:"User-run cultural factory and workshop space with high-energy DIY concerts, metal, punk, and club nights.",g:["Punk","Metal","Rap / Hip-Hop","DJ / Club"]},
+  {name:"Ungdomshuset (D61)",dist:"Nordvest",adr:"Dortheavej 61, 2400 Kbh NV",vibe:"Autonomt kulturhus med både den intime kælder Dødsmaskinen og den store koncertsal. Fokus på punk, hardcore, metal og industriel til lave priser.",vibeEn:"Autonomous youth house featuring the intimate basement Dødsmaskinen and main hall, hosting low-cost punk, hardcore, metal, and industrial.",g:["Punk","Metal","Punk","Eksperimentelt"]},
+  {name:"Beta",dist:"Amager",adr:"Reberbanegade 3, 2300 Kbh S",vibe:"Intim og tætpakket rock- og metalscene ved Amager Bio med fokus på tunge riffs, stoner, doom, punk og hård rock.",vibeEn:"Intimate, high-intensity rock and metal club next to Amager Bio dedicated to heavy riffs, stoner, doom, punk, and hard rock.",g:["Metal","Rock","Punk"]},
+  {name:"Rust",dist:"Nørrebro",adr:"Guldbergsgade 8, 2000 Kbh N",vibe:"Klassisk Nørrebro-spillested i tre etager der kombinerer intime koncerter med natklub, rap, post-punk og elektronisk musik.",vibeEn:"Classic three-floor Nørrebro venue blending live concerts with late-night clubbing, rap, post-punk, and electronic sounds.",g:["Rap / Hip-Hop","DJ / Club","Punk","Rock"]},
+  {name:"Sorte Rene",dist:"Nørrebro",adr:"Nørrebro, 2000 Kbh N",vibe:"Mørk og intim undergrundsbar med uformel DIY-stemning, punk-events, DJs og skæve subkulturelle aftener.",vibeEn:"Dark, intimate underground bar with an informal DIY atmosphere, punk nights, DJs, and subcultural gatherings.",g:["Punk","Punk","DJ / Club"]},
+  {name:"Underwerket",dist:"Valby",adr:"Trekronergade 122, 2500 Valby",vibe:"Frivilligt drevet undergrundsscene under Valby Kulturhus med plads til vækstlag, metal, hardcore og tung rock.",vibeEn:"Volunteer-run underground venue beneath Valby Kulturhus championing grassroots metal, hardcore, and heavy rock.",g:["Metal","Punk","Rock"]},
+  {name:"Loppen",dist:"Christiania",adr:"Sydområdet 4B, Christiania",vibe:"Ikonisk, non-profit spillested på Christiania i gamle trærammer. Berømt for intens stemning og alt fra doom og punk til hiphop og global psych.",vibeEn:"Iconic non-profit Christiania venue in historic wooden halls, famed for electric crowds and everything from doom and punk to hip-hop.",g:["Rock","Punk","Rap / Hip-Hop","Metal"]},
+  {name:"Stengade",dist:"Nørrebro",adr:"Stengade 18, 2000 Kbh N",vibe:"Non-profit spillested og natklub på Nørrebro drevet med frivillige kræfter. Stærk profil inden for metal, punk, hiphop og mørk klub.",vibeEn:"Volunteer-powered non-profit venue and nightclub in Nørrebro with a strong focus on metal, punk, hip-hop, and dark club nights.",g:["Metal","Punk","Rap / Hip-Hop","Eksperimentelt"]},
+  {name:"Råhuset",dist:"Vesterbro",adr:"Onkel Dannys Plads 7, 1711 Kbh V",vibe:"Intim og hyggelig scene i Kødbyen drevet af ildsjæle med fokus på smalle genrer, post-punk, shoegaze og singer-songwriter.",vibeEn:"Cozy, passion-driven Meatpacking District venue spotlighting niche genres, post-punk, shoegaze, and singer-songwriters.",g:["Punk","Rock","Singer-songwriter","Eksperimentelt"]},
+  {name:"Lygtens Kro",dist:"Nordvest",adr:"Lygten 43, 2400 Kbh NV",vibe:"Traditionelt brunt værtshus i Nordvest der forvandles til svedigt spillested med garage-rock, punk, psych og visesang.",vibeEn:"Traditional old-school Copenhagen pub in Nordvest that transforms into a sweaty stage for garage rock, punk, psych, and folk.",g:["Rock","Punk","Singer-songwriter"]},
+  {name:"Lygten Station",dist:"Nordvest",adr:"Lygten 2, 2400 Kbh NV",vibe:"Kulturhus i den gamle, fredede stationsbygning ved Nørrebro Station med koncerter, ambient, klubaftener og kulturarrangementer.",vibeEn:"Cultural hub in a listed historic train station building hosting ambient sessions, club nights, and community events.",g:["Eksperimentelt","DJ / Club","Singer-songwriter"]},
+  {name:"Templet",dist:"Storkøbenhavn",adr:"Jernbanevej 16, 2000 Kgs. Lyngby",vibe:"Regionalt spillested i Lyngby med professionel lyd og plads til både tunge metal- og rocknavne, hiphop og indie.",vibeEn:"Regional venue in Lyngby featuring top-notch sound and hosting heavy metal, rock, hip-hop, and indie shows.",g:["Rock","Metal","Rap / Hip-Hop"]},
+  {name:"Richter",dist:"Storkøbenhavn",adr:"Telefonfabrikken, Gladsaxe",vibe:"Råt spillested i gamle fabrikslokaler i Søborg/Gladsaxe med højt til loftet og fokus på rock, metal og hiphop.",vibeEn:"Raw industrial venue inside an old telephone factory in Gladsaxe with high ceilings and a focus on rock, metal, and hip-hop.",g:["Metal","Rock","Rap / Hip-Hop"]},
+{name:"Märkbar",dist:"Vesterbro",adr:"Vesterbrogade 106A, 1620 København V",vibe:"Intim og rå rock- og punkbar på Vesterbrogade med vinyl på anlægget, billige øl, mexishots og tætpakkede intimkoncerter.",vibeEn:"Intimate, gritty rock and punk bar on Vesterbrogade with vinyl spinning, cheap beers, mexi shots, and packed intimate gigs.",g:["Punk","Rock","Metal"]},
+{name:"ALICE",dist:"Nørrebro",adr:"Nørre Allé 7, 2000 København N",vibe:"Genre-udfordrende spillested på Nørrebro for eksperimenterende musik, free jazz, global roots, avantgarde og tung elektronisk lyd.",vibeEn:"Genre-defying Nørrebro venue dedicated to experimental music, free jazz, global roots, avant-garde, and heavy electronic sound.",g:["Eksperimentelt","Indie","DJ / Club"]},
+{name:"Kulturhuset Islands Brygge",dist:"Amager",adr:"Islands Brygge 18, 2300 København S",vibe:"Lokal kulturhus-perle lige ved havnefronten med intime koncerter, indie, folk, jazz og græsrods-arrangementer i hyggelige rammer.",vibeEn:"Waterfront cultural house gem featuring intimate concerts, indie, folk, jazz, and grassroots events in cozy surroundings.",g:["Indie","Singer-songwriter","Rock"]},
+  {name:"Bartof Station",dist:"Frederiksberg",adr:"Solbjergvej 3, 2000 Frederiksberg",vibe:"Afslappet og hyggeligt spillested direkte ved Frederiksberg Station med tæt kontakt mellem scene og publikum, folk, blues og singer-songwriter.",vibeEn:"Laid-back, intimate venue right by Frederiksberg Station offering close-up folk, blues, and singer-songwriter performances.",g:["Singer-songwriter","Rock"]},
+  {name:"Ideal Bar",dist:"Vesterbro",adr:"Enghavevej 40, 1674 Kbh V",vibe:"Intim bar- og koncertscene i stueetagen af VEGA med fokus på nye vækstlagstalenter, undergrunds-rap, elektronisk og post-punk.",vibeEn:"Intimate ground-floor bar and stage at VEGA spotlighting emerging talent, underground rap, electronic, and post-punk.",g:["Rap / Hip-Hop","DJ / Club","Punk","Singer-songwriter"]},
+  {name:"Beat Cafe",dist:"Vesterbro",adr:"Enghave Plads 13, 1670 Kbh V",vibe:"Kombineret pladebutik og intim café på Enghave Plads med nærværende akustiske sessions og singer-songwriter.",vibeEn:"Record shop and cozy café on Enghave Plads hosting close-up acoustic sessions and singer-songwriters.",g:["Singer-songwriter","Rock"]},
+  {name:"Drop Inn",dist:"København K",adr:"Kompagnistræde 34, 1208 Kbh K",vibe:"Historisk live-bar i Indre By med tæt værtshusstemning, jam-sessions, rock og singer-songwriter.",vibeEn:"Historic live music bar in the city center with classic pub vibes, jam sessions, rock, and singer-songwriters.",g:["Singer-songwriter","Rock"]},
+  {name:"Halmtorvet 9",dist:"Vesterbro",adr:"Halmtorvet 9, 1700 Kbh V",vibe:"Råt kultursted og klubrum i Kødbyen med fokus på elektronisk musik, ambient, industriel og eksperimenterende klubnætter.",vibeEn:"Raw Meatpacking District cultural space and club room dedicated to electronic music, ambient, industrial, and experimental nights.",g:["DJ / Club","Eksperimentelt","Eksperimentelt"]},
+  {name:"Byhaven",dist:"København K",adr:"Studiestræde 52, 1554 Kbh K",vibe:"Grøn udendørs gårdhave ved Pumpehuset med gratis koncerter, øl og DJs under åben himmel i sommerhalvåret.",vibeEn:"Lush open-air courtyard next to Pumpehuset hosting free outdoor gigs, cold beers, and DJs during warmer months.",g:["Punk","Rock","Rap / Hip-Hop","DJ / Club"]},
+  {name:"Warpigs",dist:"Vesterbro",adr:"Flæsketorvet 25, 1711 Kbh V",vibe:"Rå bryggeripub i Kødbyen med tung lydprofil og jævnlige metal-, stoner- og hardcore-events.",vibeEn:"Raw Meatpacking District brewpub with a heavy soundtrack and regular metal, stoner, and hardcore events.",g:["Metal","Rock"]},
+  {name:"H15 Scene",dist:"Vesterbro",adr:"Halmtorvet 15, 1700 Kbh V",vibe:"Industriel og intim scene i Kødbyen med smalle bookinger, elektroniske klubnætter, post-punk og eksperimenterende koncerter.",vibeEn:"Industrial, intimate Meatpacking District stage curating niche bookings, electronic club nights, post-punk, and experimental gigs.",g:["Punk","Eksperimentelt","DJ / Club","Eksperimentelt"]},
+  {name:"Blågårds Apotek",dist:"Nørrebro",adr:"Blågårds Plads 2, 2000 Kbh N",vibe:"Legendarisk, levende værtshus på Blågårds Plads med gratis livemusik næsten hver aften, jam og singer-songwriter.",vibeEn:"Legendary, lively Nørrebro pub on Blågårds Plads offering free live music almost every night, jams, and singer-songwriters.",g:["Singer-songwriter","Rock"]},
+  { name: "Dispensary", dist: "Nørrebro", adr: "Nørrebrogade 184, 2000 København N", vibe: "Whisky- og ølbar på Nørrebrogade med intim kælder til punk-, screamo-, noise- og indiekoncerter.", vibeEn: "Whisky and craft beer bar on Nørrebrogade with an intimate basement for punk, screamo, noise, and indie shows.", g: ["Punk", "Eksperimentelt", "Indie / Alt"] },
+  {name:"Hotel Cecil",dist:"København K",adr:"Niels Hemmingsens Gade 10, 1153 Kbh K",vibe:"Intim underjordisk koncertsal i Indre By med god akustik og plads til både singer-songwriter, post-punk og shoegaze.",vibeEn:"Intimate subterranean concert hall in central Copenhagen with crisp acoustics for singer-songwriter, post-punk, and shoegaze.",g:["Singer-songwriter","Punk","Rock"]},
+  {name:"Union",dist:"Nørrebro",adr:"Nørre Allé 7, 2000 Kbh N",vibe:"Åbent kulturhus på Nørrebro med fokus på mangfoldige koncerter, fællesspisning, hiphop, singer-songwriter og ambient.",vibeEn:"Open cultural house in Nørrebro hosting diverse concerts, communal dinners, hip-hop, singer-songwriters, and ambient nights.",g:["Singer-songwriter","Rap / Hip-Hop","Eksperimentelt"]},
+  {name:"Urban 13",dist:"Frederiksberg",adr:"Bispeengen 20, 2000 Frederiksberg",vibe:"Råt urbane kulturrum under Bispeengbuen med betonrammer, skate, undergrunds-hiphop, klub og punk.",vibeEn:"Raw urban cultural space beneath the Bispeengbuen overpass featuring concrete arches, skate, underground hip-hop, club, and punk.",g:["Rap / Hip-Hop","DJ / Club","Punk"]},
+  {name:"Nemoland",dist:"Christiania",adr:"Fabriksområdet 52, Christiania",vibe:"Christianias store udendørs samlingspunkt med gratis livemusik, rock, reggae, hiphop og singer-songwriter.",vibeEn:"Christiania's expansive outdoor gathering spot hosting free live rock, reggae, hip-hop, and singer-songwriter shows.",g:["Rock","Singer-songwriter","Rap / Hip-Hop"]},
+  {name:"Huset-KBH / Stairway",dist:"Vanløse",adr:"Lindehøjen 12, 2720 Vanløse",vibe:"HUSETs koncertscene i Vanløse (mens Rådhusstræde renoveres) med stærkt fokus på vækstlag, metal, punk, indie og intimkoncerter.",vibeEn:"HUSET's live stage in Vanløse (while Rådhusstræde is renovated) championing grassroots metal, punk, indie, and intimate shows.",g:["Metal","Punk","Rock","Singer-songwriter"],url:"https://kk.dk"},
+{name:"Hangaren",dist:"Refshaleøen",adr:"Refshalevej 185, 1432 København K",vibe:"Råt industrielt spillested og klubrum på Refshaleøen ved havnefronten med elektronisk musik, live-acts, rave-kultur og natkoncerter.",vibeEn:"Raw industrial venue and club space on Refshaleøen by the waterfront hosting electronic music, live acts, rave culture, and late-night shows.",g:["DJ / Club","Eksperimentelt","Eksperimentelt"],url:"https://hangaren.dk"},
+{name:"Lille VEGA",dist:"Vesterbro",adr:"Enghavevej 40, 1674 København V",vibe:"Ikonisk, intim koncertsal på Vesterbro med plads til 500 gæster, fremragende lyd og tæt kontakt mellem scenen og publikum.",vibeEn:"Iconic, intimate Vesterbro concert hall with a 500-capacity, stellar sound, and close connection between stage and crowd.",g:["Punk","Rock","Rock","Rap / Hip-Hop"],url:"https://vega.dk"},
+{name:"Studenterhuset",dist:"København K",adr:"Købmagergade 52, 1150 København K",vibe:"Levende studenterdrevet koncertscene og café ved Rundetårn med ugentlige gratis intimkoncerter, indie, folk, world og vækstlag.",vibeEn:"Lively student-run concert venue and café by the Round Tower hosting weekly free gigs, indie, folk, world, and emerging talent.",g:["Singer-songwriter","Rock","Singer-songwriter","DJ / Club"],url:"https://studenterhuset.com"},
+{name:"Kraftwerket",dist:"Valby",adr:"Valgårdsvej 2, 2500 Valby",vibe:"Brugerdrevet kultur- og aktivitetshus i Valby for unge med fokus på DIY-koncerter, kreative værksteder, folkekøkken og subkultur.",vibeEn:"User-run youth cultural house in Valby dedicated to DIY concerts, creative workshops, communal dinners, and subculture.",g:["Punk","Rap / Hip-Hop","Metal","Singer-songwriter"],url:"https://kk.dk"},
+{name:"Den Grå Hal",dist:"Christiania",adr:"Refshalevej 2, Christiania",vibe:"Christianias legendariske, rå koncert- og kulturhal med højt til loftet og plads til store undergrunds- og alternative koncerter.",vibeEn:"Christiania's legendary, raw concert and cultural hall with high ceilings hosting major underground and alternative shows.",g:["Rock","Punk","Rap / Hip-Hop","Reggae / Dub"],url:"https://dengraahal.dk"},
+{name:"Forbrændingen",dist:"Storkøbenhavn",adr:"Vestergårdsvej 1, 2620 Albertslund",vibe:"Råt regionalt spillested i et gammelt forbrændingsanlæg i Albertslund med stærk profil inden for rock, punk, hiphop og vækstlag.",vibeEn:"Raw regional venue inside a former incineration plant in Albertslund with a strong focus on rock, punk, hip-hop, and emerging acts.",g:["Rock","Punk","Metal","Rap / Hip-Hop"],url:"https://forbraendingen.dk"},
+{name:"Christianshavns Beboerhus",dist:"Christianshavn",adr:"Dronningensgade 34, 1420 København K",vibe:"Aktivistisk og hyggeligt brugerstyret kulturhus på Christianshavn med eksperimenterende koncerter, indie, folk og intim café- og salstemning.",vibeEn:"Activist, cozy user-run community house in Christianshavn hosting experimental gigs, indie, folk, and intimate hall shows.",g:["Eksperimentelt","Rock","Singer-songwriter"],url:"https://beboerhus.dk/program"}
+];
+let CREWS = JSON.parse(localStorage.getItem("ug_cr_v12") || "null") || [
+  {name:"The Bowery Room",focus:"Indie, Garage, Psych & Singer-songwriter",focusEn:"Indie, Garage, Psych & Singer-songwriter",bio:"Københavnsk koncertarrangør og bookingkollektiv der sætter intime indie-, garage-, psych- og alternative koncerter op på byens små scener.",bioEn:"Copenhagen concert promoter and booking collective staging intimate indie, garage, psych, and alternative gigs at the city's small venues."},
+  {name:"Part Time Records",focus:"Indie, Post-Punk, Punk & DIY",focusEn:"Indie, Post-Punk, Punk & DIY",bio:"Uafhængigt københavnsk pladeselskab og koncertarrangør med fokus på lokal underground, post-punk, indie og DIY-udgivelser.",bioEn:"Independent Copenhagen record label and concert promoter focusing on local underground, post-punk, indie, and DIY releases."},
+  {name:"Angry Cat Shows",focus:"Punk, Hardcore, Screamo & Emo",focusEn:"Punk, Hardcore, Screamo & Emo",bio:"DIY koncertarrangør i København med fokus på rå punk, hardcore, screamo, emo og intense gulvshows på byens små scener.",bioEn:"DIY concert promoter in Copenhagen focusing on raw punk, hardcore, screamo, emo, and intense floor shows at small venues."},
+  {name:"Dedicated Booking",focus:"Hardcore, Punk & Metal (DK)",focusEn:"Hardcore, Punk & Metal (DK)",bio:"Dansk DIY-booking der sætter intense lokale og internationale hardcore-, punk- og metalshows op på byens små scener.",bioEn:"Danish DIY booking collective putting on intense local and international hardcore, punk, and metal shows at small venues."},
+  {name:"MUVE",focus:"Musikforening / Vækstlag",focusEn:"Music Association / Grassroots",bio:"Musikforeningen Vesterbro driver øvelokaler i København samt vækstlagsscenen MUVE Stage på Enghavevej 80, hvor foreninger og nye bands arrangerer koncerter.",bioEn:"Musikforeningen Vesterbro runs rehearsal spaces across Copenhagen and the grassroots venue MUVE Stage at Enghavevej 80 for emerging acts and DIY promoters.",url:"https://www.musikforeningenvesterbro.dk/"},
+  {name:"Five Foot One",focus:"Post-Punk, Shoegaze & Alternative",focusEn:"Post-Punk, Shoegaze & Alternative",bio:"Uafhængigt booking-kollektiv der kuraterer melankolske og støjende aftener på byens små scener.",bioEn:"Independent booking collective curating melancholic and noisy nights at the city's small venues."},
+  {name:"Kæmpe Moshpit Bookings",focus:"Hardcore, Beatdown & Metal",focusEn:"Hardcore, Beatdown & Metal",bio:"Ingen barriere, høj energi og svedige gulvshows på bl.a. Basement og Ungdomshuset.",bioEn:"No barriers, high energy, and sweaty floor shows at venues like Basement and Ungdomshuset."},
+  {name:"Punks Undead",focus:"Punk, D-beat & Raw Hardcore",focusEn:"Punk, D-beat & Raw Hardcore",bio:"DIY booking drevet af kærlighed til hurtig punk, flyers og billig indgang i døren.",bioEn:"DIY booking driven by a love for fast punk, flyers, and cheap entry at the door."},
+  {name:"Duk Op",focus:"Underground Rap, Punk-Rap & DJ",focusEn:"Underground Rap, Punk-Rap & DJ",bio:"Pop-up koncerter og skæve lineups i krydsfeltet mellem hård undergrunds-hiphop og klub.",bioEn:"Pop-up concerts and offbeat lineups in the intersection of hard underground hip-hop and club culture."},
+  {name:"Klang & Beton",focus:"Industriel, Noise & Ambient",focusEn:"Industrial, Noise & Ambient",bio:"Mørk elektronik, analoge maskiner og eksperimenterende lydkunst i rå omgivelser.",bioEn:"Dark electronics, analog machines, and experimental sound art in raw surroundings."},
+  {name:"3rd Tsunami Booking",focus:"Post-Punk, Psych & Garage",focusEn:"Post-Punk, Psych & Garage",bio:"Uafhængigt bookingbureau med fokus på alternativ rock, psych, post-punk og turnerende undergrundsnavne.",bioEn:"Independent booking agency focusing on alternative rock, psych, post-punk, and touring underground acts."},
+  {name:"Kill-Town Bookings",focus:"Death Metal, Doom & Sludge",focusEn:"Death Metal, Doom & Sludge",bio:"Københavnsk undergrunds-booking med fokus på tung, ekstrem metal og mørk psych på byens små og mellemstore scener.",bioEn:"Copenhagen underground booking focusing on heavy, extreme metal and dark psych at small and mid-sized venues."},
+  {name:"CPH Hardcore",focus:"Hardcore, Punk & Crossover",focusEn:"Hardcore, Punk & Crossover",bio:"Lokalt hardcore-netværk der arrangerer intense DIY-shows i kældre og ungdomshuse.",bioEn:"Local hardcore network organizing intense DIY shows in basements and youth houses."},
+  {name:"Fast Forward / Klub-kollektiver",focus:"Techno, Industriel & Eksperimentelt",focusEn:"Techno, Industrial & Experimental",bio:"Uafhængige elektroniske kollektiver der skaber rå klubnætter i industrihaller og Kødbyen.",bioEn:"Independent electronic collectives creating raw club nights in industrial halls and the Meatpacking District."},
+  {name:"Husets Frivillige Bookere",focus:"Blandet DIY & Vækstlag",focusEn:"Mixed DIY & Grassroots",bio:"De frivillige bookinggrupper bag Basement, Råhuset, Stengade, Loppen og Ungdomshuset.",bioEn:"The volunteer booking groups behind Basement, Råhuset, Stengade, Loppen, and Ungdomshuset."},
+  {name:"Dispensary",focus:"Punk, Hardcore, Støj & Indie",focusEn:"Punk, Hardcore, Noise & Indie",bio:"Whisky- og ølbar på Nørrebrogade med egne intimkoncerter i kælderen og fokus på DIY-punk, screamo, noise og eksperimenterende rock.",bioEn:"Whisky and beer bar on Nørrebrogade hosting intimate basement gigs focusing on DIY punk, screamo, noise, and experimental rock."},
+  {name:"Mørkbar",focus:"Punk, Rock, Garage & Metal",focusEn:"Punk, Rock, Garage & Metal",bio:"Intim rock- og punkbar på Vesterbrogade der selv booker og afholder tætpakkede intimkoncerter med fokus på punk, garage og rock.",bioEn:"Intimate rock and punk bar on Vesterbrogade booking and hosting packed intimate gigs focusing on punk, garage, and rock."}
+];
+VENUES.sort((a,b) => a.name.localeCompare(b.name, "da"));
+CREWS.sort((a,b) => a.name.localeCompare(b.name, "da"));
+function dStr(o) { const d = new Date(); d.setDate(d.getDate() + o); return d.toISOString().slice(0,10); }
+let EVENTS = JSON.parse(localStorage.getItem("ug_ev_v23") || "null") || [
+     {id:201,date:"2026-12-18",time:"20:00",title:"THE OCEAN + HYPNO5E + POTHAMUS",venue:"Lille VEGA",dist:"Vesterbro",crew:"Husets Frivillige Bookere",genre:"Metal",price:340,feat:false,url:"https://vega.dk",desc:"Post-metal og progressiv tyngde i Lille VEGA.",descEn:"Post-metal and progressive heaviness at Lille VEGA."},
+  {id:202,date:"2026-12-18",time:"23:00",title:"CHRISTMAS PSY: MATRIARK + RUNARIFT LIVE + FREYA ROSE",venue:"Hangaren",dist:"Refshaleøen",crew:"Fast Forward / Klub-kollektiver",genre:"DJ / Club",price:125,feat:false,url:"https://hangaren.dk",desc:"Psykedelisk klubnat og live-sets på Refshaleøen.",descEn:"Psychedelic club night and live sets on Refshaleøen."},
+  {id:203,date:"2026-12-19",time:"19:00",title:"TAKFORIÅR FEAT. THE ORGELHEIMERS + WBW",venue:"Studenterhuset",dist:"København K",crew:"Husets Frivillige Bookere",genre:"DJ / Club",price:115,feat:false,url:"https://studenterhuset.com",desc:"Dobbelt orgel, jazz, funk og elektronisk årsafslutning ved Rundetårn.",descEn:"Double organ, jazz, funk, and electronic year-end party."},
+  {id:204,date:"2027-01-08",time:"20:00",title:"SYL + SUPPORT",venue:"Lille VEGA",dist:"Vesterbro",crew:"Dedicated Booking",genre:"Punk",price:250,feat:false,url:"https://vega.dk",desc:"Kompromisløs dansk hardcore og rå energi til VEGAs åbningskoncert.",descEn:"Uncompromising Danish hardcore and raw energy at VEGA's opening show."},
+  {id:205,date:"2027-01-15",time:"18:30",title:"FOLKETS FESTIVAL 2027 (WARM-UP)",venue:"Lille VEGA",dist:"Vesterbro",crew:"Husets Frivillige Bookere",genre:"Singer-songwriter",price:175,feat:false,url:"https://vega.dk",desc:"Nordisk folk, dans, jams og fortællinger kurateret af Dreamers' Circus.",descEn:"Nordic folk, dance, jams, and storytelling curated by Dreamers' Circus."},
+  {id:206,date:"2027-01-29",time:"19:00",title:"PURPUR",venue:"Huset-KBH / Stairway",dist:"Vanløse",crew:"Husets Frivillige Bookere",genre:"Rock",price:140,feat:false,url:"https://billetto.dk",desc:"HUSET præsenterer jazz-folk-septetten Purpur på Stairway i Vanløse.",descEn:"HUSET presents Purpur at Stairway in Vanløse."},
+  {id:207,date:"2027-01-31",time:"19:00",title:"PUMPEGRIS (NO)",venue:"Huset-KBH / Stairway",dist:"Vanløse",crew:"Husets Frivillige Bookere",genre:"Singer-songwriter",price:120,feat:false,url:"https://kk.dk",desc:"Norsk eksperimenterende folk og energi på Stairway.",descEn:"Norwegian experimental folk and energy at Stairway."},
+  {id:208,date:"2027-02-03",time:"19:00",title:"PALMSPREE X HUSET: OMASTA (PL)",venue:"Huset-KBH / Stairway",dist:"Vanløse",crew:"Husets Frivillige Bookere",genre:"Eksperimentelt",price:120,feat:false,url:"https://kk.dk",desc:"Polsk jazz-hiphop og improviseret groove på Stairway.",descEn:"Polish jazz-hiphop and improvised groove at Stairway."},
+  {id:209,date:"2027-02-06",time:"20:00",title:"NANA JACOBI M. BAND",venue:"Studenterhuset",dist:"København K",crew:"Husets Frivillige Bookere",genre:"Singer-songwriter",price:126,feat:false,url:"https://studenterhuset.com",desc:"Stærk vokal og elektronisk art-pop på Studenterhuset.",descEn:"Powerful vocals and electronic art-pop at Studenterhuset."},
+  {id:210,date:"2027-02-12",time:"20:00",title:"EDITORS + SUPPORT: BIG SLEEP",venue:"Den Grå Hal",dist:"Christiania",crew:"3rd Tsunami Booking",genre:"Punk",price:385,feat:false,url:"https://dengraahal.dk",desc:"Mørk, storladen post-punk og indierock i Christianias rå hal.",descEn:"Dark, soaring post-punk and indie rock in Christiania's raw hall."},
+  {id:211,date:"2027-02-12",time:"20:00",title:"LEGOBYGGER123 + DMDU + KASTELLO + AK40FLY",venue:"Forbrændingen",dist:"Storkøbenhavn",crew:"Duk Op",genre:"Rap / Hip-Hop",price:150,feat:false,url:"https://forbraendingen.dk",desc:"Fire markante navne fra den nye danske undergrunds-hiphop i Albertslund.",descEn:"Four standout names from the new Danish underground hip-hop scene."},
+  {id:212,date:"2027-02-13",time:"23:00",title:"KOLLEKTIV TURMSTRASSE (LIVE) + BAIME + NILU",venue:"Hangaren",dist:"Refshaleøen",crew:"Fast Forward / Klub-kollektiver",genre:"DJ / Club",price:150,feat:false,url:"https://hangaren.dk",desc:"Melodisk live-techno og tungt Lambda Labs-lydsystem på Refshaleøen.",descEn:"Melodic live techno and heavy Lambda Labs sound system on Refshaleøen."},
+  {id:213,date:"2027-02-19",time:"19:00",title:"MADISON MCFERRIN (US)",venue:"Huset-KBH / Stairway",dist:"Vanløse",crew:"Husets Frivillige Bookere",genre:"Singer-songwriter",price:120,feat:false,url:"https://huset.kk.dk/en/events/madison-mcferrin-us",desc:"A cappella soul, loops og vokal-eksperimenter på Stairway.",descEn:"A cappella soul, loops, and vocal experimentation at Stairway."},
+  {id:214,date:"2027-02-26",time:"20:00",title:"KONVENT + SUPPORT: BLODMAANE",venue:"Forbrændingen",dist:"Storkøbenhavn",crew:"Kill-Town Bookings",genre:"Metal",price:200,feat:false,url:"https://forbraendingen.dk/events/konvent/",desc:"Dansk death-doom i absolut særklasse med albummet Firesky i ryggen.",descEn:"Top-tier Danish death-doom touring their album Firesky."},
+  {id:215,date:"2027-02-27",time:"19:00",title:"CROWN THE BEAST + THORIUM + CROCELL",venue:"Forbrændingen",dist:"Storkøbenhavn",crew:"Kill-Town Bookings",genre:"Metal",price:210,feat:false,url:"https://forbraendingen.dk/events/crown-the-beast-thorium-crocell/",desc:"Massiv dansk dødsmetal-aften på Forbrændingen.",descEn:"Massive Danish death metal night at Forbrændingen."},
+  {id:216,date:"2027-03-05",time:"23:00",title:"KAUFMANN",venue:"Hangaren",dist:"Refshaleøen",crew:"Fast Forward / Klub-kollektiver",genre:"DJ / Club",price:150,feat:false,url:"https://hangaren.dk",desc:"Mørk, rullende techno i hangaren på Refshaleøen.",descEn:"Dark, rolling techno inside the hangar on Refshaleøen."},
+  {id:217,date:"2027-01-15",time:"20:00",title:"FATHER WOOD + DAMAGE",venue:"Christianshavns Beboerhus",dist:"Christianshavn",crew:"Husets Frivillige Bookere",genre:"Eksperimentelt",price:0,feat:false,url:"https://beboerhus.dk/program",desc:"Gratis fredagskoncert med Father Wood og Damage i Beboerhusets sal.",descEn:"Free Friday concert with Father Wood and Damage in Beboerhuset's hall."},
+  {id:218,date:"2027-01-16",time:"20:00",title:"JJC&L",venue:"Christianshavns Beboerhus",dist:"Christianshavn",crew:"Husets Frivillige Bookere",genre:"Rock",price:0,feat:false,url:"https://beboerhus.dk/program",desc:"Fri entré til 60'er- og 70'er-inspireret bluesrock og dans på Christianshavn.",descEn:"Free entry to 60s and 70s inspired blues-rock and dancing in Christianshavn."},
+  {id:219,date:"2027-01-22",time:"20:00",title:"CISSER MÆHL (RELEASEKONCERT)",venue:"Christianshavns Beboerhus",dist:"Christianshavn",crew:"Husets Frivillige Bookere",genre:"Singer-songwriter",price:120,feat:false,url:"https://beboerhus.dk/program",desc:"Intim releasekoncert på Christianshavns Beboerhus.",descEn:"Intimate album release show at Christianshavns Beboerhus."},
+  {id:220,date:"2027-01-23",time:"16:00",title:"KINDLY (EFTERMIDDAGSKONCERT)",venue:"Christianshavns Beboerhus",dist:"Christianshavn",crew:"Husets Frivillige Bookere",genre:"Singer-songwriter",price:0,feat:false,url:"https://beboerhus.dk/program",desc:"Hyggelig lørdags-eftermiddagskoncert i Beboerhuset.",descEn:"Cozy Saturday afternoon concert at Beboerhuset."},
+  {id:221,date:"2027-01-30",time:"20:00",title:"CROISZTANS IN CONCERT!",venue:"Christianshavns Beboerhus",dist:"Christianshavn",crew:"Husets Frivillige Bookere",genre:"Rock",price:120,feat:false,url:"https://beboerhus.dk/program",desc:"Livekoncert og lørdagsfest i Beboerhuset på Christianshavn.",descEn:"Live concert and Saturday night party at Beboerhuset in Christianshavn."},
+  {id:222,date:"2027-02-06",time:"20:00",title:"20_14: ANDREA NOVEL + LIL LACY + EMIL ELG + RYONG + RUNE KIELSGAARD",venue:"Christianshavns Beboerhus",dist:"Christianshavn",crew:"Husets Frivillige Bookere",genre:"Eksperimentelt",price:120,feat:false,url:"https://beboerhus.dk/program",desc:"Eksperimenterende lydkunst, komposition og improvisation med stærkt dansk lineup.",descEn:"Experimental sound art, composition, and improvisation with a strong Danish lineup."},
+  {id:223,date:"2027-02-26",time:"20:00",title:"G·BOP ORCHESTRA + VICTOR KASSEBEER",venue:"Christianshavns Beboerhus",dist:"Christianshavn",crew:"Husets Frivillige Bookere",genre:"Eksperimentelt",price:120,feat:false,url:"https://beboerhus.dk/program",desc:"Seks trommeslagere i G·Bop Orchestra og solo-set fra Victor Kassebeer.",descEn:"Six-drummer formation G·Bop Orchestra plus a solo set by Victor Kassebeer."},
+  {id:901,title:"TUXEN BAND + Tomski Beat + Paul Wilkinson & The Station",venue:"MUVE Stage",dist:"Vesterbro",date:"2026-12-18",time:"20:00",genre:"Rock",price:"100",crew:"MUVE",desc:"Tre bands og tre forskellige lyde på Musikforeningen Vesterbros vækstlagsscene MUVE Stage.",descEn:"Three bands and three distinct sounds at Musikforeningen Vesterbro's grassroots venue MUVE Stage.",url:"https://musikforeningenvesterbro.dk",feat:false},
+  {id:101,date:"2026-12-05",time:"20:00",title:"MÄRKLIN",venue:"Dispensary",dist:"Nørrebro",crew:"Dispensary",genre:"Rock",price:50,feat:false,url:"https://dispensary.dk",desc:"Post-rock på Dispensary på Nørrebrogade. Foreslået entré: 50 kr. (hjælp bandet med at komme hjem).",descEn:"Post-rock at Dispensary on Nørrebrogade. Suggested entry: 50 DKK (help the band get home)."},
+  {id:102,date:"2026-12-11",time:"20:00",title:"STATIC RITES",venue:"Dispensary",dist:"Nørrebro",crew:"Dispensary",genre:"Metal",price:50,feat:false,url:"https://dispensary.dk",desc:"Melodisk dødsmetal i kælderen på Dispensary. Foreslået entré: 50 kr. (hjælp bandet med at komme hjem).",descEn:"Melodic death metal in the basement at Dispensary. Suggested entry: 50 DKK (help the band get home)."},
+  {id:103,date:"2026-12-12",time:"20:00",title:"GRK + C.KINGO + BITTER",venue:"Dispensary",dist:"Nørrebro",crew:"Dispensary",genre:"Metal",price:50,feat:false,url:"https://dispensary.dk",desc:"Tung aften med GRK, C.KINGO og BITTER på Dispensary. Foreslået entré: 50 kr. (hjælp bandet med at komme hjem).",descEn:"Heavy night with GRK, C.KINGO and BITTER at Dispensary. Suggested entry: 50 DKK (help the band get home)."},
+  {id:1,date:"2026-11-23",time:"20:30",title:"NOISE & INDUSTRIAL: JERNLUNG // KOLD LUFT",venue:"Mayhem",dist:"Østerbro",crew:"Klang & Beton",genre:"Eksperimentelt",price:60,feat:true,url:"https://mayhemkbh.dk",desc:"Tung industriel elektronik, båndsløjfer og rå feedback i industrihallen. Kun dørsalg.",descEn:"Heavy industrial electronics, tape loops, and raw feedback in the industrial hall. Door sales only."},
+  {id:2,date:"2026-11-24",time:"20:00",title:"MOSH IN THE BASEMENT: KÆBEBRUD + SUPPORT",venue:"Basement",dist:"Vesterbro",crew:"Kæmpe Moshpit Bookings",genre:"Metal",price:0,feat:false,url:"https://basementkbh.dk",desc:"Tung hardcore og beatdown på gulvet i kælderen under Vesterbro. Ingen barriere.",descEn:"Heavy hardcore and beatdown on the basement floor in Vesterbro. No barriers."},
+  {id:3,date:"2026-11-25",time:"21:00",title:"ISTEDGADE ACOUSTIC & DRONE SESSIONS",venue:"Daisy Kunstbar",dist:"Vesterbro",crew:"Five Foot One",genre:"Singer-songwriter",price:0,feat:false,url:"https://instagram.com",desc:"Intime sange og analog båndsløjfe-ambient i baren på Istedgade.",descEn:"Intimate songs and analog tape-loop ambient at the bar on Istedgade."},
+  {id:4,date:"2026-11-27",time:"21:30",title:"BETON POESI & 808s: UNDERGRUNDS-CYPHER",venue:"Byens Lys",dist:"Christiania",crew:"Duk Op",genre:"Rap / Hip-Hop",price:50,feat:false,url:"https://byenslys.org",desc:"Rå dansksproget undergrunds-hiphop, tunge beats og åben mikrofon i biografsalen.",descEn:"Raw Danish underground hip-hop, heavy beats, and open mic in the Freetown cinema."},
+  {id:5,date:"2026-11-28",time:"20:00",title:"RAW PUNK KELLERFEST + FOLKEKØKKEN",venue:"BumZen Collective",dist:"Nørrebro",crew:"Punks Undead",genre:"Punk",price:0,feat:false,url:"https://dukop.dk",desc:"Vegansk folkekøkken kl. 18:30 efterfulgt af tre hurtige d-beat og crust-bands i kælderen.",descEn:"Vegan community dinner at 18:30 followed by three fast d-beat and crust bands in the basement."},
+  {id:6,date:"2026-12-03",time:"20:30",title:"DEDICATED NIGHT: SLAGMARK + JERNHÅND",venue:"Ungdomshuset (D61)",dist:"Nordvest",crew:"Dedicated Booking",genre:"Punk",price:60,feat:true,url:"https://ungeren.dk",desc:"Svedig hardcore-aften i Dødsmaskinen præsenteret af Dedicated Booking. Dørene åbner kl. 20.",descEn:"Sweaty hardcore night in Dødsmaskinen presented by Dedicated Booking. Doors at 20:00."},
+  {id:7,date:"2026-12-05",time:"21:00",title:"SHOEGAZE & POST-PUNK: SPEJL // NATVAGT",venue:"Stengade",dist:"Nørrebro",crew:"Five Foot One",genre:"Rock",price:85,feat:false,url:"https://stengade.dk",desc:"Drømmende guitarvægge, chorus-bas og melankolsk post-punk på Stengade.",descEn:"Dreamy walls of guitar, chorus bass, and melancholic post-punk at Stengade."},
+  {id:8,date:"2026-12-11",time:"21:00",title:"DOOM & SLUDGE RITUAL: ASKE + GRAV",venue:"Beta",dist:"Amager",crew:"Kill-Town Bookings",genre:"Metal",price:90,feat:false,url:"https://amagerbio.dk",desc:"Langsomme, blytunge riffs og mørk atmosfære i den intime sal på Amager.",descEn:"Slow, lead-heavy riffs and dark atmosphere in the intimate hall on Amager."},
+  {id:9,date:"2026-12-18",time:"20:00",title:"KØDBYEN WINTER DRONE & SYNTH",venue:"Råhuset",dist:"Vesterbro",crew:"Klang & Beton",genre:"Eksperimentelt",price:50,feat:false,url:"https://raahuset.dk",desc:"Modulære synthesizere og mørke lydlandskaber i Kødbyen.",descEn:"Modular synthesizers and dark soundscapes in the Meatpacking District."},
+  {id:10,date:"2027-01-08",time:"21:00",title:"NYTÅRS GARAGE & PSYCH AFTEN",venue:"Lygtens Kro",dist:"Nordvest",crew:"3rd Tsunami Booking",genre:"Rock",price:0,feat:false,url:"https://lygtenskro.dk",desc:"Fuzz-pedaler, kolde fadøl og svedig garage-rock på Nordvests klassiske værtshus.",descEn:"Fuzz pedals, cold draft beers, and sweaty garage rock at Nordvest's classic pub."},
+  {id:11,date:"2027-01-15",time:"20:30",title:"CPH HARDCORE WINTER SLAM",venue:"Basement",dist:"Vesterbro",crew:"CPH Hardcore",genre:"Punk",price:70,feat:false,url:"https://basementkbh.dk",desc:"Fire lokale hardcore-bands på én aften. Kom tidligt og støt scenen.",descEn:"Four local hardcore bands in one night. Arrive early and support the scene."},
+  {id:12,date:"2027-01-22",time:"22:00",title:"SUB-BASS & INDUSTRIEL KLUBNAT",venue:"H15 Scene",dist:"Vesterbro",crew:"Fast Forward / Klub-kollektiver",genre:"DJ / Club",price:80,feat:false,url:"https://h15.dk",desc:"Mørk techno, breakbeats og industriel klublyd i Kødbyen til sent.",descEn:"Dark techno, breakbeats, and industrial club sounds in Kødbyen until late."},
+  {id:13,date:"2027-01-29",time:"20:00",title:"VISER & STØJ PÅ BLÅGÅRDS PLADS",venue:"Blågårds Apotek",dist:"Nørrebro",crew:"Husets Frivillige Bookere",genre:"Singer-songwriter",price:0,feat:false,url:"https://blaagaardsapotek.dk",desc:"Intime sange, akustisk guitar og ufiltrerede historier i hjertet af Nørrebro.",descEn:"Intimate songs, acoustic guitar, and unfiltered stories in the heart of Nørrebro."},
+  {id:14,date:"2027-02-05",time:"21:00",title:"DEATH METAL UNDERGROUND: LIGVOGN + SUPPORT",venue:"Loppen",dist:"Christiania",crew:"Kill-Town Bookings",genre:"Metal",price:95,feat:false,url:"https://loppen.dk",desc:"Rå old-school dødsmetal i Loppens ikoniske trærammer på Christiania.",descEn:"Raw old-school death metal inside Loppen's iconic wooden hall in Christiania."},
+  {id:15,date:"2027-02-12",time:"20:30",title:"POST-PUNK & COLDWAVE: BETONBLOMST",venue:"Sorte Rene",dist:"Nørrebro",crew:"Five Foot One",genre:"Punk",price:40,feat:false,url:"https://dukop.dk",desc:"Kølig trommemaskine, skarp guitar og tæt stemning i mørket på Nørrebro.",descEn:"Cold drum machines, sharp guitars, and intense atmosphere in the dark on Nørrebro."},
+  {id:16,date:"2027-02-19",time:"21:00",title:"UNDER BISPEENGBUEN: RAP & BEATS",venue:"Urban 13",dist:"Frederiksberg",crew:"Duk Op",genre:"Rap / Hip-Hop",price:0,feat:false,url:"https://urban13.dk",desc:"Underground hiphop, live-samplere og DJs under betonbuerne.",descEn:"Underground hip-hop, live samplers, and DJs beneath the concrete arches."},
+  {id:17,date:"2027-02-26",time:"20:00",title:"DEDICATED BOOKING: FORÅRS-TÆSK",venue:"Underwerket",dist:"Valby",crew:"Dedicated Booking",genre:"Punk",price:60,feat:false,url:"https://facebook.com",desc:"Tæt gulvshow under Valby Kulturhus med lokal punk og hardcore.",descEn:"Tight floor show beneath Valby Kulturhus with local punk and hardcore."},
+  {id:18,date:"2027-03-06",time:"21:00",title:"NOISE & EKSPERIMENTEL LØRDAG",venue:"Mayhem",dist:"Østerbro",crew:"Klang & Beton",genre:"Eksperimentelt",price:60,feat:false,url:"https://mayhemkbh.dk",desc:"Hjemmebyggede instrumenter, kontaktmikrofoner og rå lydkunst.",descEn:"Homemade instruments, contact microphones, and raw sound art."}
+];
+let TIPS = JSON.parse(localStorage.getItem("ug_tips_v7") || "[]");
+let POSTS = JSON.parse(localStorage.getItem("ug_post_v14") || "null") || [
+  {id:1,role:"Band",name:"Jernlung",tag:"Peptalk",msg:"Vi lydtjekker på Mayhem nu — tag ørepropper med, det bliver tungt i aften kl. 20:30!",time:"I dag · 16:10"},
+  {id:2,role:"Spillested",name:"Basement",tag:"Info",msg:"Happy hour i baren fra kl. 19:00 til 20:00 inden dørene åbner til kældershowet.",time:"I dag · 15:40"},
+  {id:3,role:"Publikum",name:"Maja K.",tag:"Ses vi?",msg:"Jeg tager på Daisy Kunstbar på onsdag til acoustic session — andre der skal med?",time:"I går · 21:15"}
+];
+let showMap = false, mapObj = null;
+const COORDS = {"Daisy Kunstbar":[55.6716,12.5562],"Basement":[55.6683,12.5484],"Mayhem":[55.7024,12.5519],"Dispensary": [55.6976, 12.5463],
+"Byens Lys":[55.6738,12.6012],"BumZen Collective":[55.7011,12.5468],"Bolsjefabrikken":[55.7021,12.5512],"Ungdomshuset (D61)":[55.7058,12.5312],"Beta":[55.6578,12.6042],"Rust":[55.6908,12.5588],"Sorte Rene":[55.6925,12.5550],"Underwerket":[55.6534,12.5152],"Loppen":[55.6736,12.5982],"Stengade":[55.6897,12.5552],"Råhuset":[55.6708,12.5588],"Lygtens Kro":[55.7028,12.5382],"Lygten Station":[55.7012,12.5388],"Templet":[55.7712,12.5025],"Richter":[55.7335,12.4882],"Bartof Station":[55.6815,12.5332],"Ideal Bar":[55.6681,12.5488],"Beat Cafe":[55.6688,12.5462],"Drop Inn":[55.6775,12.5742],"Halmtorvet 9":[55.6712,12.5625],"Byhaven":[55.6772,12.5658],"Warpigs":[55.6685,12.5612],"H15 Scene":[55.6705,12.5618],"Blågårds Apotek":[55.6865,12.5572],"Hotel Cecil":[55.6788,12.5762],"Union":[55.6915,12.5612],"Urban 13":[55.6952,12.5342],"Nemoland":[55.6732,12.5995],"Huset-KBH / Stairway":[55.6882,12.4875],"Hangaren":[55.6928,12.6135],"Lille VEGA":[55.6681,12.5488],"Studenterhuset":[55.6812,12.5762],"Kraftwerket":[55.6536,12.5150],"Den Grå Hal":[55.6745,12.5968],"Forbrændingen":[55.6552,12.3532]};
+;
+function fmtDate(iso, time) {
+  if (!iso || iso.length < 10) return time || "";
+  const p = iso.split("-");
+  const dObj = new Date(parseInt(p[0],10), parseInt(p[1],10)-1, parseInt(p[2],10));
+  const days = lang === "da" ? ["SØN","MAN","TIR","ONS","TOR","FRE","LØR"] : ["SUN","MON","TUE","WED","THU","FRI","SAT"];
+  const mos = ["JAN","FEB","MAR","APR","MAJ","JUN","JUL","AUG","SEP","OKT","NOV","DEC"];
+  return days[dObj.getDay()] + " " + parseInt(p[2],10) + ". " + mos[parseInt(p[1],10)-1] + " · " + (time || "20:00");
+}
+
+function ui() {
+  const da = lang === "da";
+document.getElementById("pwaFootBtn").textContent = da ? "📲 Gem som app på mobilen" : "📲 Install as mobile app";
+    document.getElementById("subTxt").textContent = da ? "DE SMÅ SCENER" : "THE SMALLER STAGES";
+  document.getElementById("supBtn").textContent = da ? "⚡ STØT" : "⚡ SUPPORT";
+  document.getElementById("buyBtn").textContent = da ? "★ TILKØB" : "★ PERKS";
+   document.getElementById("nEv").textContent = da ? "KONCERTER" : "GIGS";
+  document.getElementById("nVen").textContent = da ? "STEDER" : "VENUES";
+  document.getElementById("nCr").textContent = da ? "ARRANGØRER" : "ORGANIZERS";
+  document.getElementById("nFor").textContent = "FORUM";
+  document.getElementById("nTip").textContent = da ? "TIP OS" : "TIP US";
+
+  document.getElementById("langBtn").textContent = da ? "EN" : "DA";
+  document.getElementById("supTag").style.display = sup ? "inline" : "none";
+  document.getElementById("buyBtn").classList.toggle("on", sup);
+
+  const fd = document.getElementById("fDate");
+ fd.innerHTML = '<option value="ALL">'+(da?"Alle datoer":"All dates")+'</option><option value="TONIGHT">'+(da?"I aften":"Tonight")+'</option><option value="WEEKEND">'+(da?"Denne weekend":"This weekend")+'</option><option value="GOING">'+(da?"✓ Jeg kommer":"✓ Going")+'</option>'+(sup?'<option value="SAVED">★ '+ (da?"Favoritter":"Favorites") +'</option>':'');
+  fd.value = fD;
+
+  const fb = document.getElementById("fDist");
+  fb.innerHTML = '<option value="ALL">'+(da?"Alle bydele":"All areas")+'</option>' + DISTS.map(x => '<option value="'+x+'">'+x+'</option>').join("");
+  fb.value = fB;
+
+  const gHints = da
+    ? { "Punk":"Punk (punk, hardcore, post-punk, emo)", "Metal":"Metal (doom, sludge, death, black)", "Rock":"Rock (indie, stoner, psych, shoegaze)", "DJ / Club":"DJ / Club (techno, klub, elektronisk)", "Eksperimentelt":"Eksperimentelt (noise, industriel, ambient)", "Singer-songwriter":"Singer-songwriter (akustisk, viser, folk)" }
+    : { "Punk":"Punk (punk, hardcore, post-punk, emo)", "Metal":"Metal (doom, sludge, death, black)", "Rock":"Rock (indie, stoner, psych, shoegaze)", "DJ / Club":"DJ / Club (techno, club, electronic)", "Eksperimentelt":"Experimental (noise, industrial, ambient)", "Singer-songwriter":"Singer-songwriter (acoustic, folk)", "Andet":"Other" };
+  const fg = document.getElementById("fGen");
+  fg.innerHTML = '<option value="ALL">'+(da?"Alle genrer":"All genres")+'</option>' + GENRES.map(x => '<option value="'+x+'">'+(gHints[x]||x)+'</option>').join("");
+  fg.value = fG;
+
+  const fc = document.getElementById("fCrew");
+  fc.innerHTML = '<option value="ALL">'+(da?"Alle arrangører":"All organizers")+'</option>' + CREWS.map(x => '<option value="'+x.name+'">'+x.name+'</option>').join("");
+  fc.value = fC;
+}
+
+function render() {
+  const app = document.getElementById("app");
+  const fBar = document.getElementById("fBar");
+  const da = lang === "da";
+  const today = dStr(0);
+
+  if (tab === "events") {
+    fBar.style.display = "grid";
+    const list = EVENTS.filter(e => !e.date || e.date >= today).sort((a,b) => (b.feat - a.feat) || a.date.localeCompare(b.date)).filter(e => {
+      if (fFree && e.price !== 0) return false;
+      if (fD === "TONIGHT" && e.date !== today) return false;
+    if (fD === "WEEKEND") { const d = new Date(e.date+"T12:00:00"), n = new Date(), diff = (d - n) / 86400000, wd = d.getDay(); if (wd !== 5 && wd !== 6 && wd !== 0 || diff > 2 || diff < -1) return false; }
+      if (fD === "SAVED" && !favs.includes(e.id)) return false;
+if (fD === "GOING" && !myGoing.some(x => String(x) === String(e.id))) return false;
+      if (fB !== "ALL" && e.dist !== fB) return false;
+      if (fG !== "ALL" && e.genre !== fG) return false;
+      if (fC !== "ALL" && e.crew !== fC) return false;
+if (window.fV && e.venue !== window.fV) return false;
+if (sup && window.fQ && !(e.title+" "+e.venue+" "+e.genre+" "+(e.crew||"")).toLowerCase().includes(window.fQ.toLowerCase())) return false;
+      return true;
+    });
+
+    const hasF = fFree || fD !== "ALL" || fB !== "ALL" || fG !== "ALL" || fC !== "ALL" || !!window.fV;
+    let mapBox = '<div style="margin-bottom:12px;"><button class="btn y" style="width:100%;justify-content:center;padding:9px;" onclick="togMap()">🗺️ '+(showMap?(da?"SKJUL DAGENS KORT":"HIDE TODAY'S MAP"):(da?"SE DAGENS KONCERTER PÅ KORT":"TODAY'S GIGS ON MAP"))+'</button>' +
+      (showMap?'<div class="box" style="margin-top:8px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><span style="font-size:0.75rem;color:#9a9894;">'+(da?"Viser kun koncerter i dag":"Showing today's gigs only")+'</span><button class="btn g" onclick="locMe()">📍 '+(da?"Min placering":"My location")+'</button></div><div id="gMap" style="height:240px;border-radius:10px;background:#101012;"></div></div>':'') + '</div>';
+    let h = '<div class="head"><span>'+(da?"KOMMENDE SHOWS":"UPCOMING GIGS")+' ('+list.length+')</span><div style="display:flex;align-items:center;gap:8px;">';
+    if (fFree) h += '<span class="pill" onclick="togFree(event)">'+(da?"Gratis entré":"Free entry")+' [×]</span>';
+    if (hasF && !fFree) h += '<span style="color:#d4de6a;cursor:pointer;text-decoration:underline;" onclick="rstF()">'+(da?"Nulstil":"Reset")+'</span>';
+    h += '</div></div>';
+
+    list.forEach(e => {
+      const o = !!openC[e.id], fv = favs.includes(e.id);
+      const vO = VENUES.find(v => v.name === e.venue);
+      const adr = vO ? vO.adr : e.dist;
+      const map = "https://google.com" + "/maps/search/?api=1&query="
+ + encodeURIComponent(e.venue + " " + adr + " København");
+    const badgeHtml = e.price === 0
+      ? '<span class="tag" title="Filtrér på gratis entré" onclick="togFree(event)" style="color:#f2f0eb;display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><span style="width:7px;height:7px;border-radius:50%;background:#68b896;display:inline-block;"></span>'+(da?"GRATIS ENTRÉ":"FREE ENTRY")+'</span>'
+      : '<span class="tag">'+(da?'ENTRÉ: '+e.price+' KR.':'ENTRY: '+e.price+' DKK')+'</span>';
+ h += '<div class="card'+(e.feat?" feat":"")+(o?" open":"")+'" style="'+(o?'background:#1c1c24;border-color:#d89b3c;border-left:4px solid '+(e.feat?'#d89b3c':'#4da6ea')+';box-shadow:0 4px 18px rgba(216,155,60,0.15);':'')+'" onclick="tog(\''+e.id+'\')">' +
+        (e.feat?'<div class="rib">★ '+(da?"UGENS TIP":"TIP OF THE WEEK")+'</div>':'') +
+        '<div class="meta"><span>'+fmtDate(e.date, e.time)+'</span>'+badgeHtml+'</div>' +
+        '<h2>'+e.title+'</h2><div class="ven">📍 '+e.venue+' · '+e.dist+'</div>' +
+        '<div class="crw">'+(da?"Arrangør: ":"Organizer: ")+'<span class="crew-btn" data-crew="'+e.crew+'">'+e.crew+'</span></div>' +
+           '<div class="tags"><span class="gtag" style="color:#e6e6ec;border-color:#3a3a48;">'+(da?e.genre:({"Eksperimentelt":"Experimental","Andet":"Other"}[e.genre]||e.genre))+'</span><span style="margin-left:auto;font-size:0.72rem;color:#9292a0;">'+(o?(da?"[- Luk]":"[- Close]"):"[+ Info]")+'</span></div>' +
+        '<div class="det">' +
+  (e.desc ? '<p style="font-size:0.84rem;color:#d6d6de;margin-bottom:10px;line-height:1.45;">' + (da ? e.desc : (e.descEn || e.desc)) + '</p>' : '') +
+  '<a class="maplink" href="'+map+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">🗺️ '+adr+'</a>' +
+  '<div class="acts">' +
+'<button class="btn g '+(myGoing.includes(e.id)?"on":"")+'" onclick="event.stopPropagation();goEv(\''+e.id+'\')">'+(myGoing.includes(e.id)?(da?"✓ Du kommer":"✓ Going"):(da?"🙋 Jeg kommer":"🙋 I\'m going"))+((goingCnt[e.id]||0)>0?' ('+goingCnt[e.id]+')':'')+'</button>' +
+                        '<button class="btn g" onclick="event.stopPropagation();clEv('+e.id+')">📅 '+(da?"+ KALENDER":"+ CALENDAR")+'</button>' +
+            '<button class="btn" onclick="event.stopPropagation();shEv('+e.id+')">↗ '+(da?"DEL":"SHARE")+'</button>' +
+            '<button class="btn g '+(fv?"on":"")+'" onclick="event.stopPropagation();fvEv('+e.id+')">'+(sup?(fv?"★ Gemt":"★ Gem"):"🔒 ★")+'</button>' +
+            '<a class="btn y" href="'+(e.url || (vO && vO.url) || ("https://google.com"+"/search?q="+encodeURIComponent(e.title+" "+e.venue+" København")))+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">Info / Event ↗</a>' +
+          '</div>' +
+        '</div></div>';
+    });
+    app.innerHTML = (sup ? '<div style="margin-bottom:10px;"><input id="qBox" value="'+(window.fQ||"")+'" oninput="const sid=this.id;window.fQ=this.value;render();const q=document.getElementById(sid);if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length);}" placeholder="🔍 '+(da?"Søg band, sted eller genre...":"Search band, venue or genre...")+'"></div>' : '') + mapBox + h + (list.length === 0 ? '<p style="text-align:center;color:#9292a0;padding:24px;">'+(window.fV ? (da ? "Ingen shows på dette sted i øjeblikket." : "No gigs at this venue at the moment.") : (da ? "Ingen shows matcher filteret." : "No gigs match your filter."))+'</p>' : '');
+   } else if (tab === "venues") {
+    fBar.style.display = "none";
+          app.innerHTML = '<div class="head"><span>'+(da?"SPILLESTEDER":"VENUES")+' ('+VENUES.length+')</span></div>' + VENUES.map(v => '<div class="card" style="border-left-color:#3a3a48;cursor:pointer;" onclick="goV(this.dataset.ven)" data-ven="'+v.name+'"><div class="meta" style="align-items:flex-start;"><span style="font-size:0.95rem;color:#f3f3f0;">'+v.name+'</span><div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0;"><span class="tag">'+v.dist+'</span><button class="btn y" data-ven="'+v.name+'" onclick="event.stopPropagation();goV(this.dataset.ven)">'+(da?"Se shows":"See gigs")+'</button></div></div><div style="font-size:0.76rem;color:#9292a0;margin-bottom:6px;">'+v.adr+'</div><p style="font-size:0.83rem;color:#d4d4dc;margin-bottom:9px;">'+(da ? v.vibe : (v.vibeEn || v.vibe))+'</p><div class="tags">'+v.g.map(x=>'<span class="gtag" style="color:#e6e6ec;border-color:#3a3a48;">'+x+'</span>').join("")+'</div></div>').join("");
+  } else if (tab === "crews") {
+    fBar.style.display = "none";
+        app.innerHTML = '<div class="head"><span>'+(da?"ARRANGØRER":"ORGANIZERS")+' ('+CREWS.length+')</span></div>' + CREWS.map(c => '<div class="card" style="border-left-color:#3a3a48;cursor:default;"><div class="meta"><span style="font-size:0.95rem;color:#f3f3f0;">'+c.name+'</span><button class="btn y crew-btn" data-crew="'+c.name+'" onclick="goC(this.dataset.crew)">'+(da?"Se shows":"See gigs")+'</button></div><div style="font-size:0.76rem;color:#9292a0;margin-bottom:6px;">'+(da ? c.focus : (c.focusEn || c.focus))+'</div><p style="font-size:0.83rem;color:#d4d4dc;">'+(da ? c.bio : (c.bioEn || c.bio))+'</p></div>').join("");
+  } else if (tab === "forum") {
+    fBar.style.display = "none";
+        const roles = da ? ["Publikum","Band","Spillested","Arrangør"] : ["Crowd","Band","Venue","Organizer"];
+    const rCol = { "Publikum":"#68b896", "Crowd":"#68b896", "Band":"#e2aa52", "Spillested":"#7da6c4", "Venue":"#7da6c4", "Arrangør":"#d4846a", "Organizer":"#d4846a" };
+    const now = Date.now();
+    const validPosts = POSTS.filter(p => !p.exp || p.exp > now);
+    if (validPosts.length !== POSTS.length) { POSTS = validPosts; try { localStorage.setItem("ug_posts_v16", JSON.stringify(POSTS)); } catch(e){} }
+    app.innerHTML = '<div class="head"><span>'+(da?"OPSLAGSTAVLE":"COMMUNITY BOARD")+' ('+POSTS.length+')</span></div>' +
+      '<form onsubmit="addPost(event)" class="box" style="margin-top:0;margin-bottom:14px;">' +
+        '<div style="display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-bottom:8px;"><select id="pRole">'+roles.map(r=>'<option value="'+r+'">'+r+'</option>').join("")+'</select><input id="pName" placeholder="'+(da?"Navn / Band / Sted *":"Name / Band / Venue *")+'" required></div>' +
+                      '<div class="fg" style="margin-bottom:6px;"><textarea id="pMsg" rows="2" maxlength="'+(sup?400:200)+'" oninput="updCnt(this)" placeholder="'+(da?"Skriv frit — f.eks. hvem du skal se, peptalk, happy hour eller få billetter...":"Write freely — e.g. who you are seeing, pep talk, happy hour, or low tickets...")+'" required></textarea></div>' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;font-size:0.73rem;color:#9292a0;margin-bottom:8px;"><span>⏳ '+(da?"Opslag slettes automatisk efter 3 døgn · Hold en god og respektfuld tone":"Posts auto-delete after 3 days · Keep the tone friendly and respectful")+'</span><span id="pCnt" style="margin-left:8px;white-space:nowrap;">0 / '+(sup?400:200)+'</span></div>' +
+        '<button class="bigbtn" type="submit">'+(da?"SLÅ OP":"POST")+'</button>' +
+      '</form>' +
+      POSTS.map((p,i) => {
+        const c = rCol[p.role] || "#9a9894";
+        let left = "";
+        if (p.exp) { const hrs = Math.max(1, Math.ceil((p.exp - now) / 3600000)); left = " · ⏳ " + (hrs >= 24 ? Math.ceil(hrs/24) + (da?" døgn":"d") : hrs + (da?" timer":"h")); }
+        const del = window.kbhAdm ? ' <button class="btn" style="padding:2px 7px;margin-left:6px;font-size:0.7rem;" onclick="delPost('+i+')">✕</button>' : '';
+const rEn = da ? p.role.toUpperCase() : ({"Spillested":"VENUE","Publikum":"CROWD","Arrangør":"ORGANIZER"}[p.role] || p.role.toUpperCase());
+const tEn = da ? p.time : p.time.replace("I dag","Today").replace("I går","Yesterday");
+return '<div class="card" style="cursor:default;border-left-color:'+c+';"><div class="meta"><span style="color:'+c+';">'+rEn+' · <b style="color:#f2f0eb;">'+p.name+'</b>'+(p.sup?' <span style="font-size:0.65rem;padding:1px 6px;border-radius:6px;background:rgba(104,184,150,0.16);border:1px solid rgba(104,184,150,0.45);color:#68b896;font-weight:700;">★ SUPPORTER</span>':'')+'</span><span style="font-size:0.71rem;color:#8e8c88;">'+tEn+left+del+'</span></div><p style="font-size:0.84rem;color:#dcdcd4;line-height:1.45;">'+p.msg+'</p></div>';
+}).join("");
+
+  } else if (tab === "tip") {
+    fBar.style.display = "none";
+        const vOpts = VENUES.map(v => '<option value="'+v.name+'">'+v.name+'</option>').join("") + '<option value="ANDET">'+(da?"Andet sted (skriv i beskrivelsen)":"Other venue (write in pitch)")+'</option>';
+    app.innerHTML = '<div class="head"><span>'+(da?"TIP OS OM EN KONCERT":"SUBMIT A GIG")+'</span></div>' +
+      '<p style="color:#9a9894;font-size:0.83rem;margin-bottom:12px;">'+(da?"Udfyld felterne som en færdig koncert — så kan vi godkende den direkte til kalenderen.":"Fill out the fields like a ready-to-publish gig so we can approve it straight to the calendar.")+'</p>' +
+      '<form onsubmit="sendTip(event)" class="box" style="margin-top:0;">' +
+        '<div class="fg"><label>'+(da?"Hvem spiller / Koncerttitel *":"Lineup / Gig title *")+'</label><input id="tTitle" placeholder="f.eks. SLAGMARK + SUPPORT" required></div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div class="fg"><label>'+(da?"Spillested *":"Venue *")+'</label><select id="tVenue">'+vOpts+'</select></div><div class="fg"><label>'+(da?"Genre *":"Genre *")+'</label><select id="tGenre">'+GENRES.map(g=>'<option value="'+g+'">'+g+'</option>').join("")+'</select></div></div>' +
+        '<div style="display:grid;grid-template-columns:1.2fr 0.9fr 0.9fr;gap:8px;"><div class="fg"><label>'+(da?"Dato *":"Date *")+'</label><input type="date" id="tDate" required></div><div class="fg"><label>'+(da?"Tid *":"Time *")+'</label><input id="tTime" value="20:00" required></div><div class="fg"><label>'+(da?"Entré (kr.) *":"Entry (DKK) *")+'</label><input type="text" inputmode="numeric" id="tPrice" value="0" required></div></div>' +
+        '<div class="fg"><label>'+(da?"Arrangør / Booking (valgfrit)":"Organizer / Crew (optional)")+'</label><input id="tCrew" placeholder="f.eks. Dedicated Booking / DIY"></div>' +
+        '<div class="fg"><label>'+(da?"Lille pitch om koncerten *":"Short pitch about the gig *")+'</label><textarea id="tDesc" rows="3" placeholder="'+(da?"Kort om musikken, stemningen, døre eller link...":"Short info on the sound, vibe, doors, or link...")+'" required></textarea></div>' +
+        '<button class="bigbtn" type="submit">'+(da?"SEND KONCERT-TIP":"SUBMIT GIG")+'</button>' +
+      '</form>';
+  } else if (tab === "admin") {
+    fBar.style.display = "none";
+  if (!window.kbhAdm) {
+    app.innerHTML = '<div class="head"><span>🔒 ADMIN</span></div><div class="box"><div style="display:flex;gap:8px;"><input type="password" id="admPin" placeholder="PIN"><button class="btn y" id="unlBtn">LÅS OP</button></div></div>';
+    document.getElementById("unlBtn").onclick = () => {
+                      if ((document.getElementById("admPin").value || "").trim() === PIN) { window.kbhAdm = true; drawAdmin(); }
+      else alert("Forkert PIN");
+    };
+  } else {
+      let f = "";
+      if (sub === "ev") {
+            f = '<form onsubmit="aEv(event)" style="margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid #2e2e36;"><div class="fg"><label>Titel / Bands *</label><input id="eT" required></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div class="fg"><label>Dato *</label><input type="date" id="eD" value="'+dStr(0)+'" required></div><div class="fg"><label>Tid *</label><input id="eM" value="20:00" required></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div class="fg"><label>Sted</label><select id="eV">'+VENUES.map(v=>'<option value="'+v.name+'">'+v.name+'</option>').join("")+'</select></div><div class="fg"><label>Pris (0=gratis)</label><input type="number" id="eP" value="50"></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div class="fg"><label>Genre</label><select id="eG">'+GENRES.map(g=>'<option value="'+g+'">'+g+'</option>').join("")+'</select></div><div class="fg"><label>Arrangør</label><select id="eC">'+CREWS.map(c=>'<option value="'+c.name+'">'+c.name+'</option>').join("")+'<option value="DIY">DIY</option></select></div></div><div class="fg"><label>Link (valgfrit)</label><input id="eU" placeholder="https://..."></div><div class="fg"><label>Beskrivelse (valgfrit)</label><textarea id="eS" rows="2"></textarea></div><label style="margin-bottom:10px;display:flex;align-items:center;gap:8px;"><input type="checkbox" id="eF" style="width:auto;"> ★ Fremhæv (Ugens Tip øverst)</label><button class="bigbtn grn" type="submit">UDGIV KONCERT</button></form><div class="head" style="border:none;padding:0;margin-bottom:8px;"><span>ADMINISTRÉR KONCERTER ('+EVENTS.length+')</span></div>' + EVENTS.map((e,i)=>'<div class="card" style="cursor:default;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;"><div><div style="font-size:0.72rem;color:#9292a0;">'+(e.date||"")+' · '+(e.venue||"")+'</div><strong style="font-size:0.84rem;">'+(e.feat?"★ ":"")+(e.title||"")+'</strong></div><div style="display:flex;gap:6px;flex-shrink:0;"><button class="btn '+(e.feat?"y on":"")+'" onclick="togFeat('+i+')">★</button><button class="btn" onclick="delEv('+i+')">✕</button></div></div>').join("");
+           } else if (sub === "ven") {
+    const v0 = VENUES[0] || {dist:"Vesterbro",adr:"",vibe:"",vibeEn:""};
+        f = '<form onsubmit="aVen(event)" style="margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid #2e2e36;"><div class="head" style="border:none;padding:0;margin-bottom:8px;"><span>+ TILFØJ NYT SPILLESTED</span></div><div class="fg"><label>Navn *</label><input id="vN" required></div><div class="fg"><label>Bydel</label><select id="vD">'+DISTS.map(d=>'<option value="'+d+'">'+d+'</option>').join("")+'</select></div><div class="fg"><label>Adresse *</label><input id="vA" required></div><div class="fg"><label>Beskrivelse (DA)</label><textarea id="vB" rows="2"></textarea></div><div class="fg"><label>Description (EN)</label><textarea id="vBE" rows="2"></textarea></div><button class="bigbtn grn" type="submit">GEM NYT STED</button></form>' +
+        '<form onsubmit="eVen(event)"><div class="head" style="border:none;padding:0;margin-bottom:8px;"><span>✎ REDIGÉR EKSISTERENDE STED</span></div><div class="fg"><label>Vælg spillested</label><select id="evSel" onchange="ldVen(this.value)">'+VENUES.map((v,i)=>'<option value="'+i+'">'+v.name+'</option>').join("")+'</select></div><div class="fg"><label>Bydel</label><select id="evD">'+DISTS.map(d=>'<option value="'+d+'" '+(v0&&v0.dist===d?'selected':'')+'>'+d+'</option>').join("")+'</select></div><div class="fg"><label>Adresse</label><input id="evA" value="'+(v0?v0.adr:'')+'" required></div><div class="fg"><label>Beskrivelse (DA)</label><textarea id="evB" rows="3">'+(v0?v0.vibe:'')+'</textarea></div><div class="fg"><label>Description (EN)</label><textarea id="evBE" rows="3">'+(v0?(v0.vibeEn||''):'')+'</textarea></div><button class="bigbtn" type="submit">OPDATÉR STED</button></form>';
+      } else if (sub === "cr") {
+        f = '<form onsubmit="aCr(event)"><div class="fg"><label>Arrangør-navn *</label><input id="cN" required></div><div class="fg"><label>Fokus / Genrer *</label><input id="cF" placeholder="F.eks. Post-punk, støj & garage" required></div><div class="fg"><label>Kort beskrivelse</label><textarea id="cB" rows="2"></textarea></div><button class="bigbtn grn" type="submit">GEM ARRANGØR</button></form>';
+      } else if (sub === "pr") {
+        f = '<form onsubmit="sPr(event)"><div class="fg"><label>MobilePay Box nr./navn *</label><input id="sM" value="'+SET.mp+'" required></div><div class="fg"><label>Supporter-pris (kr.) *</label><input type="number" id="sP" value="'+SET.sp+'" required></div><div class="fg"><label>Supporter-kode *</label><input id="sC" value="'+SET.sc+'" required></div><div class="fg"><label>Fremhæv show-pris (kr.) *</label><input type="number" id="sF" value="'+SET.fp+'" required></div><button class="bigbtn grn" type="submit">GEM PRISER &amp; MP</button></form>';
+      } else {
+                     f = TIPS.length ? TIPS.map((x,i)=>'<div class="card" style="cursor:default;"><div class="meta"><span>'+(x.date||x.d||"")+' · '+(x.time||"20:00")+' · '+(x.venue||"")+'</span><span class="tag">'+(x.genre||"Tip")+' · '+(x.price?x.price+' kr.':'GRATIS')+'</span></div><h3 style="margin:4px 0;">'+(x.title||x.t||"")+'</h3><p style="font-size:0.83rem;color:#dcdad4;margin-bottom:10px;">'+(x.desc||"")+'</p><div style="display:flex;gap:8px;"><button class="btn g" onclick="appTip('+i+')">✅ GODKEND & UDGIV</button><button class="btn" onclick="delTip('+i+')">✕ SLET</button></div></div>').join("") : '<p style="color:#9292a0;">Ingen tips endnu.</p>';
+            app.innerHTML = '<div style="background:rgba(94,209,153,0.12);border:1px solid rgba(94,209,153,0.35);padding:11px 13px;border-radius:11px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;"><strong style="color:#68d8a1;font-size:0.82rem;">🔓 REDAKTØR AKTIV</strong><button class="btn" onclick="admLock()">LÅS</button></div><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:14px;"><button class="btn '+(sub==="ev"?"g on":"")+'" onclick="admSub(0)">+ Show</button><button class="btn '+(sub==="ven"?"g on":"")+'" onclick="admSub(1)">+ Sted</button><button class="btn '+(sub==="cr"?"g on":"")+'" onclick="admSub(2)">+ Arr.</button><button class="btn '+(sub==="pr"?"g on":"")+'" onclick="admSub(3)">$ Pris</button><button class="btn '+(sub==="in"?"g on":"")+'" onclick="admSub(4)">Tips('+TIPS.length+')</button></div>' + f;
+    }
+  }
+  document.querySelectorAll(".sub-btn").forEach(b => b.onclick = () => { sub = b.dataset.sub; render(); });
+  document.querySelectorAll(".crew-btn").forEach(b => b.onclick = e => pCrew(e, b.dataset.crew));
+}
+}
+function admSub(i){ sub=["ev","ven","cr","pr","in"][i]; render(); } function admLock(){ localStorage.removeItem("kbh_adm"); render(); }
+function openModal(mode) {
+  const da = lang === "da";
+  const closeBtn = '<button class="btn" onclick="document.getElementById(\'supMod\').style.display=\'none\'">'+(da ? 'LUK [×]' : 'CLOSE [×]')+'</button>';
+  if (mode === "sup") {
+       document.getElementById("supBody").innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;"><strong style="color:#68b896;">★ '+(da ? 'STØT UNDERGRUNDEN' : 'SUPPORT THE UNDERGROUND')+'</strong>'+closeBtn+'</div><div class="box"><strong style="color:#f3f3f0;">'+(da ? 'BLIV SCENE SUPPORTER ('+SET.sp+' KR.)' : 'BECOME A SCENE SUPPORTER ('+SET.sp+' DKK)')+'</strong><p style="font-size:0.81rem;color:#c8c8d2;margin:8px 0;line-height:1.45;">'+(da ? 'Appen er 100% gratis DIY. Støt driften med et engangsbeløb via MobilePay Box: <b style="color:#e2aa52;">'+SET.mp+'</b> og lås op for:<br>• <b>★ Gem favoritter</b> direkte i appen<br>• <b>🔍 Søgefelt</b> til bands, steder og genrer<br>• <b>★ SUPPORTER-mærke & 400 tegn</b> i Forum' : 'This app is 100% free DIY. Support our work with a one-time contribution via MobilePay Box: <b style="color:#e2aa52;">'+SET.mp+'</b> to unlock:<br>• <b>★ Saved favorites</b> directly in the app<br>• <b>🔍 Search bar</b> for bands, venues & genres<br>• <b>★ SUPPORTER badge & 400 chars</b> in the Forum')+'</p><div style="display:flex;gap:6px;margin-top:10px;"><input id="scIn" placeholder="'+(da ? 'Indtast supporter-kode' : 'Enter supporter code')+'"><button class="btn y" onclick="actSup()">'+(da ? 'AKTIVER' : 'ACTIVATE')+'</button></div>'+(sup ? '<div style="margin-top:10px;text-align:right;"><button class="btn" style="font-size:0.72rem;color:#9292a0;" onclick="localStorage.removeItem(\'ug_sup\');sup=false;ui();render();document.getElementById(\'supMod\').style.display=\'none\';">'+(da ? 'Slå Supporter fra' : 'Turn off Supporter')+'</button></div>' : '')+'</div>';
+  } else {
+    document.getElementById("supBody").innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;"><strong style="color:#e2aa52;">★ '+(da ? 'TILKØB FOR ARRANGØRER' : 'ORGANIZER PERKS')+'</strong>'+closeBtn+'</div><div class="box"><strong style="color:#f3f3f0;">'+(da ? 'FREMHÆV DIT SHOW ('+SET.fp+' KR.)' : 'FEATURE YOUR GIG ('+SET.fp+' DKK)')+'</strong><p style="font-size:0.81rem;color:#c8c8d2;margin-top:8px;">'+(da ? 'Små DIY-arrangører er altid gratis. Vil du have din koncert fastgjort øverst som <b style="color:#e2aa52;">★ UGENS TIP</b> i 5 dage op til showet? Overfør '+SET.fp+' kr. til MobilePay Box: <b style="color:#e2aa52;">'+SET.mp+'</b> og skriv koncertnavnet i beskeden.' : 'Small DIY organizers are always free. Want your show pinned at the top as <b style="color:#e2aa52;">★ FEATURED GIG</b> for 5 days leading up to the show? Transfer '+SET.fp+' DKK to MobilePay Box: <b style="color:#e2aa52;">'+SET.mp+'</b> and include the gig title in the note.')+'</p></div>';
+  }
+  document.getElementById("supMod").style.display = "block";
+}
+
+window.tog = id => { openC[id] = !openC[id]; render(); };
+window.togFree = e => { e.stopPropagation(); fFree = !fFree; render(); };
+window.togMap = () => { showMap = !showMap; render(); if (showMap) setTimeout(drawMap, 60); };
+function drawMap() {
+  const el = document.getElementById("gMap");
+  if (!el) return;
+  if (!window.L) { el.innerHTML = '<p style="padding:20px;text-align:center;color:#9a9894;">Kort-biblioteket indlæses – prøv igen om 1 sek.</p>'; return; }
+  if (mapObj) { mapObj.remove(); mapObj = null; }
+  mapObj = L.map("gMap").setView([55.685, 12.565], 12);
+     L.tileLayer("https://" + "server.arcgisonline.com" + "/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, detectRetina: false, attribution: "© Esri" }).addTo(mapObj);
+  setTimeout(() => { if (mapObj) mapObj.invalidateSize(); }, 150);
+  setTimeout(() => { if (mapObj) mapObj.invalidateSize(); }, 500);
+  const todayEvs = EVENTS.filter(e => e.date === dStr(0));
+  todayEvs.forEach(e => {
+    const hit = Object.entries(COORDS).find(([k]) => k === e.venue);
+    if (hit) L.marker(hit.at(1)).addTo(mapObj).bindPopup("<b>" + e.venue + "</b><br>" + e.title + " (" + e.time + ")").openPopup();
+  });
+}
+window.locMe = () => { if (!navigator.geolocation || !mapObj) return; navigator.geolocation.getCurrentPosition(p => { const ll = [p.coords.latitude, p.coords.longitude]; L.circleMarker(ll, {radius:8,color:"#489474",fillColor:"#68b896",fillOpacity:1}).addTo(mapObj).bindPopup("📍 Dig").openPopup(); mapObj.setView(ll, 13); }); };
+window.addPost = ev => { ev.preventDefault(); const now = Date.now(); POSTS.unshift({id:now,exp:now+3*24*60*60*1000,sup:sup,role:document.getElementById("pRole").value,name:document.getElementById("pName").value,msg:document.getElementById("pMsg").value,time:"Lige nu"}); localStorage.setItem("ug_posts_v16",JSON.stringify(POSTS)); render(); };
+window.rstF = () => { window.fV = ""; fD = fB = fG = fC = "ALL"; fFree = false; ui(); render(); };
+window.pCrew = (e, n) => { e.stopPropagation(); fC = n; tab = "events"; document.querySelectorAll(".nbtn").forEach(b => b.classList.toggle("active", b.dataset.t === "events")); ui(); render(); };
+window.goEv = id => {
+  const numId = isNaN(id) ? id : Number(id);
+  const idx = myGoing.findIndex(x => String(x) === String(id));
+  if (idx > -1) {
+    myGoing.splice(idx, 1);
+    goingCnt[id] = Math.max(0, (goingCnt[id] || 1) - 1);
+  } else {
+    myGoing.push(numId);
+    goingCnt[id] = (goingCnt[id] || 0) + 1;
+  }
+  localStorage.setItem("ug_mygoing", JSON.stringify(myGoing));
+  localStorage.setItem("ug_goingcnt", JSON.stringify(goingCnt));
+  render();
+};
+window.fvEv = id => { if (!sup) return openModal("sup"); favs = favs.includes(id) ? favs.filter(x=>x!==id) : favs.concat(id); localStorage.setItem("ug_fav", JSON.stringify(favs)); render(); };
+window.clEv = id => { const da = lang === "da"; const box = document.createElement("div"); box.id = "calPop"; box.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.75);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;"; box.innerHTML = '<div style="background:#18181f;border:1px solid #d89b3c;border-radius:12px;padding:18px;max-width:320px;width:100%;color:#f3f3f0;"><div style="font-weight:700;font-size:0.95rem;margin-bottom:4px;">📅 '+(da?"Tilføj til kalender":"Add to calendar")+'</div><div style="font-size:0.78rem;color:#9292a0;margin-bottom:12px;">'+(da?"Vælg påmindelse før koncerten:":"Choose reminder before the gig:")+'</div><div style="display:grid;gap:7px;"><button class="btn y" style="justify-content:center;padding:8px;" onclick="dlIcs(\''+id+'\',0)">'+(da?"Ingen påmindelse":"No reminder")+'</button><button class="btn" style="justify-content:center;padding:8px;" onclick="dlIcs(\''+id+'\',60)">'+(da?"1 time før":"1 hour before")+'</button><button class="btn" style="justify-content:center;padding:8px;" onclick="dlIcs(\''+id+'\',180)">'+(da?"3 timer før":"3 hours before")+'</button><button class="btn" style="justify-content:center;padding:8px;" onclick="dlIcs(\''+id+'\',1440)">'+(da?"1 dag før":"1 day before")+'</button><button class="btn" style="justify-content:center;padding:6px;margin-top:4px;color:#9292a0;" onclick="document.getElementById(\'calPop\').remove()">'+(da?"Annuller":"Cancel")+'</button></div></div>'; document.body.appendChild(box); };
+window.dlIcs = (id, mins) => { const p = document.getElementById("calPop"); if(p) p.remove(); const e = EVENTS.find(x=>String(x.id)===String(id)); if(!e) return; const dt = e.date.replace(/-/g,"")+"T"+(e.time||"20:00").replace(":","")+"00"; const al = mins > 0 ? "BEGIN:VALARM\nTRIGGER:-PT"+mins+"M\nACTION:DISPLAY\nDESCRIPTION:"+e.title+"\nEND:VALARM\n" : ""; const ics = "BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nSUMMARY:"+e.title+"\nDTSTART:"+dt+"\nLOCATION:"+e.venue+"\n"+al+"END:VEVENT\nEND:VCALENDAR"; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ics],{type:"text/calendar"})); a.download = "koncert.ics"; a.click(); };
+window.shEv = id => { const e = EVENTS.find(x=>x.id===id); const t = e.title+" — "+fmtDate(e.date,e.time)+" @ "+e.venue+" ("+location.href+")"; if(navigator.share) navigator.share({title:"KBH UNDERGRUND",text:t,url:location.href}); else { navigator.clipboard.writeText(t); alert("Koncert-info og link kopieret!"); } };
+window.sendTip = ev => { ev.preventDefault(); const vName = document.getElementById("tVenue").value; const vObj = VENUES.find(v => v.name === vName); TIPS.push({id:Date.now(),title:document.getElementById("tTitle").value,venue:vName,dist:vObj?vObj.dist:"København",genre:document.getElementById("tGenre").value,date:document.getElementById("tDate").value,time:document.getElementById("tTime").value,price:Number(document.getElementById("tPrice").value)||0,crew:document.getElementById("tCrew").value||"DIY",desc:document.getElementById("tDesc").value}); localStorage.setItem("ug_tips_v7",JSON.stringify(TIPS)); alert(lang==="da"?"Tak! Dit koncert-tip er sendt til godkendelse.":"Thanks! Your gig tip has been sent for approval."); ev.target.reset(); };
+window.appTip = i => { const t = TIPS[i]; EVENTS.unshift({id:Date.now(),date:t.date||dStr(7),time:t.time||"20:00",title:(t.title||"").toUpperCase(),venue:t.venue,dist:t.dist||"København",crew:t.crew||"DIY",genre:t.genre||"Punk",price:Number(t.price)||0,feat:false,url:"",desc:t.desc||"",descEn:t.desc||""}); localStorage.setItem("ug_ev_v23",JSON.stringify(EVENTS)); TIPS.splice(i,1); localStorage.setItem("ug_tips_v7",JSON.stringify(TIPS)); render(); };
+window.delTip = i => { TIPS.splice(i,1); localStorage.setItem("ug_tips_v7",JSON.stringify(TIPS)); render(); };
+window.unl = () => { if((document.getElementById("admPin").value||"").trim()===PIN){ window.editor=true; render(); } else alert("Forkert PIN"); };
+window.aEv = ev => { ev.preventDefault(); const vN = document.getElementById("eV").value, vO = VENUES.find(v=>v.name===vN); EVENTS.unshift({id:Date.now(),date:document.getElementById("eD").value,time:document.getElementById("eM").value,title:document.getElementById("eT").value.toUpperCase(),venue:vN,dist:vO?vO.dist:"København K",crew:document.getElementById("eC").value,genre:document.getElementById("eG").value,price:parseInt(document.getElementById("eP").value,10)||0,feat:document.getElementById("eF").checked,url:document.getElementById("eU").value,desc:document.getElementById("eS").value}); localStorage.setItem("ug_ev_v23",JSON.stringify(EVENTS)); ev.target.reset(); alert("✓ Koncert udgivet!"); };
+window.aVen = ev => { ev.preventDefault(); VENUES.unshift({name:document.getElementById("vN").value,dist:document.getElementById("vD").value,adr:document.getElementById("vA").value,vibe:document.getElementById("vB").value||"DIY spillested",vibeEn:document.getElementById("vBE").value||"DIY underground venue",g:["Punk"]}); localStorage.setItem("ug_ven_v19",JSON.stringify(VENUES)); ev.target.reset(); alert("✓ Nyt sted gemt!"); render(); };
+window.ldVen = idx => { const v = VENUES[idx]; if(!v) return; document.getElementById("evD").value = v.dist; document.getElementById("evA").value = v.adr; document.getElementById("evB").value = v.vibe; document.getElementById("evBE").value = v.vibeEn || ""; };
+window.eVen = ev => { ev.preventDefault(); const idx = document.getElementById("evSel").value; const v = VENUES[idx]; if(!v) return; v.dist = document.getElementById("evD").value; v.adr = document.getElementById("evA").value; v.vibe = document.getElementById("evB").value; v.vibeEn = document.getElementById("evBE").value; localStorage.setItem("ug_ven_v19",JSON.stringify(VENUES)); alert("✓ Spillested opdateret!"); render(); };
+window.aCr = ev => { ev.preventDefault(); CREWS.unshift({name:document.getElementById("cN").value,focus:document.getElementById("cF").value,bio:document.getElementById("cB").value||"Uafhængig koncertarrangør i København."}); localStorage.setItem("ug_cr_v10",JSON.stringify(CREWS)); ev.target.reset(); ui(); alert("✓ Ny arrangør gemt!"); };
+window.sPr = ev => { ev.preventDefault(); SET={mp:document.getElementById("sM").value,sp:document.getElementById("sP").value,sc:document.getElementById("sC").value.toUpperCase(),fp:document.getElementById("sF").value}; localStorage.setItem("ug_set_v10",JSON.stringify(SET)); alert("✓ Priser & MobilePay gemt!"); };
+window.actSup = () => { const c = document.getElementById("scIn").value.trim().toUpperCase(); if(c===SET.sc || c===PIN){ sup=true; localStorage.setItem("ug_sup","1"); document.getElementById("supMod").style.display="none"; ui(); render(); alert("★ Supporter aktiveret!"); } else alert("Forkert kode"); };
+
+document.getElementById("langBtn").onclick = () => { lang = lang==="da"?"en":"da"; localStorage.setItem("ug_lang",lang); ui(); render(); };
+document.getElementById("supBtn").onclick = () => openModal("sup");
+document.getElementById("buyBtn").onclick = () => openModal("buy");
+document.getElementById("fDate").onchange = e => { fD = e.target.value; render(); };
+document.getElementById("fDist").onchange = e => { fB = e.target.value; render(); };
+document.getElementById("fGen").onchange = e => { fG = e.target.value; render(); };
+document.getElementById("fCrew").onchange = e => { fC = e.target.value; render(); };
+document.querySelectorAll(".nbtn").forEach(b => b.onclick = () => { window.fV = "";tab = b.dataset.t; document.querySelectorAll(".nbtn").forEach(x=>x.classList.remove("active")); b.classList.add("active"); render(); });
+
+ui();
+render();
+function togFeat(i){ EVENTS[i].feat=!EVENTS[i].feat; localStorage.setItem("ug_ev_v23",JSON.stringify(EVENTS)); drawAdmin("ev"); } function delEv(i){ if(confirm("Slet koncert?")){ EVENTS.splice(i,1); localStorage.setItem("ug_ev_v23",JSON.stringify(EVENTS)); drawAdmin("ev"); } }
+function drawAdmin(s) {
+  if (s) sub = s;
+  let f = "";
+  if (sub === "ev") {
+        f = '<form onsubmit="aEv(event)" style="margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid #2e2e36;"><div class="fg"><label>Titel / Bands *</label><input id="eT" required></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div class="fg"><label>Dato *</label><input type="date" id="eD" vlue="'+dStr(0)+'" required></div><div class="fg"><label>Tid *</label><input id="eM" value="20:00" required></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div class="fg"><label>Sted</label><select id="eV">'+VENUES.map(v=>'<option value="'+v.name+'">'+v.name+'</option>').join("")+'</select></div><div class="fg"><label>Pris (0=gratis)</label><input type="number" id="eP" value="50"></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div class="fg"><label>Genre</label><select id="eG">'+GENRES.map(g=>'<option value="'+g+'">'+g+'</option>').join("")+'</select></div><div class="fg"><label>Arrangør</label><select id="eC">'+CREWS.map(c=>'<option value="'+c.name+'">'+c.name+'</option>').join("")+'<option value="DIY">DIY</option></select></div></div><div class="fg"><label>Link (valgfrit)</label><input id="eU" placeholder="https://..."></div><div class="fg"><label>Beskrivelse (valgfrit)</label><textarea id="eS" rows="2"></textarea></div><label style="margin-bottom:10px;display:flex;align-items:center;gap:8px;"><input type="checkbox" id="eF" style="width:auto;"> ★ Fremhæv (Ugens Tip øverst)</label><button class="bigbtn grn" type="submit">UDGIV KONCERT</button></form><div class="head" style="border:none;padding:0;margin-bottom:8px;"><span>ADMINISTRÉR KONCERTER ('+EVENTS.length+')</span></div>' + EVENTS.map((e,i)=>'<div class="card" style="cursor:default;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;"><div><div style="font-size:0.72rem;color:#9292a0;">'+(e.date||"")+' · '+(e.venue||"")+'</div><strong style="font-size:0.84rem;">'+(e.feat?"★ ":"")+(e.title||"")+'</strong></div><div style="display:flex;gap:6px;flex-shrink:0;"><button class="btn '+(e.feat?"y on":"")+'" onclick="togFeat('+i+')">★</button><button class="btn" onclick="delEv('+i+')">✕</button></div></div>').join("");
+  } else if (sub === "ven") {
+    const v0 = VENUES[0] || {dist:"Vesterbro",adr:"",vibe:"",vibeEn:""};
+    f = '<form onsubmit="aVen(event)" style="margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid #2e2e36;"><div class="head" style="border:none;padding:0;margin-bottom:8px;"><span>➕ TILFØJ NYT SPILLESTED</span></div><div class="fg"><label>Navn *</label><input id="vN" required></div><div class="fg"><label>Bydel</label><select id="vD">'+DISTS.map(d=>'<option value="'+d+'">'+d+'</option>').join("")+'</select></div><div class="fg"><label>Adresse *</label><input id="vA" required></div><div class="fg"><label>Beskrivelse (DA)</label><textarea id="vB" rows="2"></textarea></div><div class="fg"><label>Description (EN)</label><textarea id="vBE" rows="2"></textarea></div><button class="bigbtn grn" type="submit">GEM NYT STED</button></form>' +
+        '<form onsubmit="eVen(event)"><div class="head" style="border:none;padding:0;margin-bottom:8px;"><span>✏️ REDIGER EKSISTERENDE STED</span></div><div class="fg"><label>Vælg spillested</label><select id="evSel" onchange="ldVen(this.value)">'+VENUES.map((v,i)=>'<option value="'+i+'">'+v.name+'</option>').join("")+'</select></div><div class="fg"><label>Bydel</label><select id="evD">'+DISTS.map(d=>'<option value="'+d+'" '+(v0&&v0.dist===d?'selected':'')+'>'+d+'</option>').join("")+'</select></div><div class="fg"><label>Adresse</label><input id="evA" value="'+(v0?v0.adr:'')+'" required></div><div class="fg"><label>Beskrivelse (DA)</label><textarea id="evB" rows="3">'+(v0?v0.vibe:'')+'</textarea></div><div class="fg"><label>Description (EN)</label><textarea id="evBE" rows="3">'+(v0?(v0.vibeEn||''):'')+'</textarea></div><button class="bigbtn" type="submit">OPDATÉR STED</button></form>';
+  } else if (sub === "cr") {
+    f = '<form onsubmit="aCr(event)"><div class="fg"><label>Arrangør-navn *</label><input id="cN" required></div><div class="fg"><label>Fokus / Genrer *</label><input id="cF" placeholder="F.eks. Post-punk, støj & garage" required></div><div class="fg"><label>Kort beskrivelse</label><textarea id="cB" rows="2"></textarea></div><button class="bigbtn grn" type="submit">GEM ARRANGØR</button></form>';
+  } else if (sub === "pr") {
+    f = '<form onsubmit="sPr(event)"><div class="fg"><label>MobilePay Box nr./navn *</label><input id="sM" value="'+SET.mp+'" required></div><div class="fg"><label>Supporter-pris (kr.) *</label><input type="number" id="sP" value="'+SET.sp+'" required></div><div class="fg"><label>Supporter-kode *</label><input id="sC" value="'+SET.sc+'" required></div><div class="fg"><label>Fremhæv show-pris (kr.) *</label><input type="number" id="sF" value="'+SET.fp+'" required></div><button class="bigbtn grn" type="submit">GEM PRISER &amp; MP</button></form>';
+  } else {
+    f = TIPS.length ? TIPS.map((x,i)=>'<div class="card" style="cursor:default;"><div class="meta"><span>'+(x.date||x.d||"")+' · '+(x.time||"20:00")+' · '+(x.venue||"")+'</span><span class="tag">'+(x.genre||"Tip")+' · '+(x.price?x.price+" kr.":"GRATIS")+'</span></div><h3 style="margin:4px 0;">'+(x.title||x.t||"")+'</h3><p style="font-size:0.83rem;color:#dcdad4;margin-bottom:10px;">'+(x.desc||"")+'</p><div style="display:flex;gap:8px;"><button class="btn g" onclick="appTip('+i+');drawAdmin(\'in\')">✅ GODKEND &amp; UDGIV</button><button class="btn" onclick="delTip('+i+');drawAdmin(\'in\')">✕ SLET</button></div></div>').join("") : '<p style="color:#9292a0;">Ingen tips endnu.</p>';
+  }
+  app.innerHTML = '<div style="background:rgba(94,209,153,0.12);border:1px solid rgba(94,209,153,0.35);padding:11px 13px;border-radius:11px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;"><strong style="color:#68d8a1;font-size:0.82rem;">🔓 REDAKTØR AKTIV</strong><button class="btn" onclick="admLock()">LÅS</button></div><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:14px;"><button class="btn '+(sub==="ev"?"g on":"")+'" onclick="drawAdmin(\'ev\')">+ Show</button><button class="btn '+(sub==="ven"?"g on":"")+'" onclick="drawAdmin(\'ven\')">+ Sted</button><button class="btn '+(sub==="cr"?"g on":"")+'" onclick="drawAdmin(\'cr\')">+ Arr.</button><button class="btn '+(sub==="pr"?"g on":"")+'" onclick="drawAdmin(\'pr\')">$ Pris</button><button class="btn '+(sub==="in"?"g on":"")+'" onclick="drawAdmin(\'in\')">Tips('+TIPS.length+')</button></div>' + f;
+}
+function admLock(){ window.kbhAdm=false; tab="events"; render(); }
+function checkPin(){ if((document.getElementById("admPin").value||"").trim()===PIN){ window.kbhAdm=true; drawAdmin(); } else alert("Forkert PIN"); }
+function openAdm(){ tab="admin"; fBar.style.display="none"; document.querySelectorAll(".nbtn").forEach(x=>x.classList.remove("active")); if(window.kbhAdm) drawAdmin(); else { app.innerHTML='<div class="head"><span>🔒 ADMIN</span></div><div class="box"><div style="display:flex;gap:8px;"><input type="password" id="admPin" placeholder="PIN"><button class="btn y" onclick="checkPin()">LÅS OP</button></div></div>'; } window.scrollTo({top:0,behavior:"smooth"}); }
+function delPost(i){ if(confirm("Slet opslag?")){ POSTS.splice(i,1); localStorage.setItem("ug_posts_v16",JSON.stringify(POSTS)); render(); } }
+function updCnt(el){ const c=document.getElementById("pCnt"); if(c) c.textContent=el.value.length+" / "+(sup?400:200); }
+function goV(v){ window.fV=v; fD="ALL"; fB="ALL"; fG="ALL"; fC="ALL"; tab="events"; document.querySelectorAll(".nbtn").forEach(b=>b.classList.toggle("active",b.dataset.t==="events")); ui(); render(); window.scrollTo({top:0,behavior:"smooth"}); }
+function goC(c){ window.fV=""; fD="ALL"; fB="ALL"; fG="ALL"; fC=c; tab="events"; document.querySelectorAll(".nbtn").forEach(b=>b.classList.toggle("active",b.dataset.t==="events")); ui(); render(); window.scrollTo({top:0,behavior:"smooth"}); }
+function goC(c){ window.fV=""; fD="ALL"; fB="ALL"; fG="ALL"; fC=c; tab="events"; document.querySelectorAll(".nbtn").forEach(b=>b.classList.toggle("active",b.dataset.t==="events")); ui(); render(); window.scrollTo({top:0,behavior:"smooth"}); }
+function openPwa() {
+  const da = lang === "da";
+  document.getElementById("supBody").innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;"><strong style="color:#68b896;">📲 '+(da?'GEM SOM APP PÅ MOBILEN':'INSTALL AS MOBILE APP')+'</strong><button class="btn" onclick="document.getElementById(\'supMod\').style.display=\'none\'">'+(da?'LUK [×]':'CLOSE [×]')+'</button></div><div class="box"><p style="font-size:0.82rem;color:#dcdad4;line-height:1.5;">'+(da?'Få <b>KBH UNDERGRUND</b> liggende direkte på din hjemmeskærm ligesom en almindelig app:<br><br><b>🍎 iPhone (Safari):</b><br>Tryk på <b>Del-ikonet</b> (firkant med pil op) i bunden → vælg <b>"Føj til hjemmeskærm"</b>.<br><br><b>🤖 Android (Chrome):</b><br>Tryk på de <b>tre prikker ⋮</b> øverst til højre → vælg <b>"Føj til startskærm"</b> / <b>"Installer app"</b>.':'Save <b>KBH UNDERGRUND</b> right on your home screen like a native app:<br><br><b>🍎 iPhone (Safari):</b><br>Tap the <b>Share icon</b> at the bottom → select <b>"Add to Home Screen"</b>.<br><br><b>🤖 Android (Chrome):</b><br>Tap the <b>three dots ⋮</b> in the top right → select <b>"Add to Home screen"</b> / <b>"Install app"</b>.')+'</p></div>';
+  document.getElementById("supMod").style.display = "block";
+}
+
+fetch("/.netlify/functions/hent-koncerter")
+  .then(r => r.ok ? r.json() : [])
+  .then(autoEvs => {
+    if (!Array.isArray(autoEvs) || !autoEvs.length) return;
+    let added = 0;
+    autoEvs.forEach(ae => {
+      const exists = EVENTS.some(e => e.venue === ae.venue && e.date === ae.date && e.title.slice(0,12) === ae.title.slice(0,12));
+      if (!exists) { EVENTS.push(ae); added++; }
+    });
+    if (added) { localStorage.setItem("ug_ev_v23", JSON.stringify(EVENTS)); render(); }
+  })
+  .catch(() => {});
+/* === SUPABASE LIVE-KOBLING === */
+const SB_URL = "https://nylasnrhshrcinhwcytq.supabase.co";
+const SB_KEY = "sb_publishable_sEvpLF3g7HG33mNKzJ2HEg_iuM73-V8";
+const sbHdr = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates,return=representation" };
+
+async function sbGet(t, q = "") {
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/${t}?select=*${q}`, { headers: sbHdr });
+    return r.ok ? await r.json() : [];
+  } catch (e) { return []; }
+}
+async function sbUpsert(t, row) {
+  try {
+    await fetch(`${SB_URL}/rest/v1/${t}`, { method: "POST", headers: sbHdr, body: JSON.stringify(row) });
+  } catch (e) {}
+}
+async function sbDel(t, col, val) {
+  try {
+    await fetch(`${SB_URL}/rest/v1/${t}?${col}=eq.${encodeURIComponent(val)}`, { method: "DELETE", headers: sbHdr });
+  } catch (e) {}
+}
+
+let sbVisits = 0;
+
+async function initSupabase() {
+  // 1. Besøgstæller (1 pr. session)
+  const st = await sbGet("stats", "&key=eq.visits");
+  if (st.length) {
+    sbVisits = Number(st[0].value || 0);
+    if (!sessionStorage.getItem("ug_v_counted")) {
+      sbVisits++;
+      sessionStorage.setItem("ug_v_counted", "1");
+      await sbUpsert("stats", { key: "visits", value: sbVisits });
+    }
+  }
+  // 2. Hent "Jeg kommer"-tællere
+  const gc = await sbGet("going_counts");
+  if (gc.length) {
+    gc.forEach(r => { goingCnt[r.event_id] = r.count; });
+    localStorage.setItem("ug_goingcnt", JSON.stringify(goingCnt));
+  }
+  // 3. Hent live Forum-opslag
+  const ps = await sbGet("posts", "&order=id.desc");
+  if (ps.length) {
+    POSTS = ps.map(r => r.data);
+    localStorage.setItem("ug_po_v11", JSON.stringify(POSTS));
+  }
+  // 4. Hent live Tips & ekstra koncerter
+  const tp = await sbGet("tips", "&order=id.desc");
+  if (tp.length) {
+    TIPS = tp.map(r => r.data);
+    localStorage.setItem("ug_tp_v11", JSON.stringify(TIPS));
+  }
+  const ev = await sbGet("events");
+  if (ev.length) {
+    ev.forEach(r => {
+      const idx = EVENTS.findIndex(x => String(x.id) === String(r.id));
+      if (idx > -1) EVENTS[idx] = r.data; else EVENTS.push(r.data);
+    });
+  }
+  ui(); render();
+}
+
+// Kobl "Jeg kommer" på Supabase
+const _origGoEv = window.goEv;
+window.goEv = async id => {
+  _origGoEv(id);
+  await sbUpsert("going_counts", { event_id: String(id), count: goingCnt[id] || 0 });
+};
+
+// Kobl engangskoder på Supporter-aktivering
+window.actSup = async () => {
+  const v = (document.getElementById("scIn")?.value || "").trim().toUpperCase();
+  if (!v) return;
+  if (v === SET.sc.toUpperCase()) {
+    sup = true; localStorage.setItem("ug_sup", "1");
+    document.getElementById("supMod").style.display = "none"; ui(); render(); return;
+  }
+  const rows = await sbGet("supporter_codes", `&code=eq.${encodeURIComponent(v)}`);
+  if (rows.length && !rows[0].used) {
+    await sbUpsert("supporter_codes", { code: v, used: true, used_at: new Date().toISOString() });
+    sup = true; localStorage.setItem("ug_sup", "1");
+    document.getElementById("supMod").style.display = "none";
+    alert(lang === "da" ? "Tak for støtten! Scene Supporter er nu aktiveret." : "Thank you for your support! Scene Supporter is now unlocked.");
+    ui(); render();
+  } else {
+    alert(lang === "da" ? "Ugyldig eller allerede brugt kode." : "Invalid or already used code.");
+  }
+};
+
+// Tilføj besøgstæller + engangskode-oversigt i Admin-panelet
+// Tilføj besøgstæller + engangskode-oversigt i Admin-panelet
+setInterval(() => {
+  const appEl = document.getElementById("app");
+  if (appEl && appEl.innerHTML.includes("REDAKTØR AKTIV") && !document.getElementById("sbAdminBox")) {
+    const box = document.createElement("div");
+    box.id = "sbAdminBox";
+    box.className = "box";
+    box.style.marginBottom = "12px";
+    box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <div><strong style="color:#68b896;">📊 LIVE STATUS (SUPABASE)</strong><div style="font-size:0.8rem;color:#dcdad4;margin-top:3px;">👁️ Besøg i alt: <b>${sbVisits}</b></div></div>
+      <button class="btn y" onclick="genSbCode()">+ Ny engangskode</button>
+    </div><div id="sbCodesList" style="font-size:0.75rem;color:#9292a0;margin-top:8px;">Indlæser koder...</div>`;
+    appEl.insertBefore(box, appEl.firstChild);
+    loadSbCodes();
+  }
+}, 400);
+
+window.loadSbCodes = async () => {
+  const el = document.getElementById("sbCodesList");
+  if (!el) return;
+  const rows = await sbGet("supporter_codes", "&order=used.asc,code.asc");
+  const free = rows.filter(r => !r.used).map(r => r.code);
+  const usedCnt = rows.filter(r => r.used).length;
+  el.innerHTML = `Ledige engangskoder (${free.length}): <b style="color:#e2aa52;">${free.join(", ") || "Ingen"}</b> · Brugte: ${usedCnt}`;
+};
+
+window.genSbCode = async () => {
+  const c = "KBH-" + Math.floor(1000 + Math.random() * 9000);
+  await sbUpsert("supporter_codes", { code: c, used: false });
+  loadSbCodes();
+};
+
+// Kobl Forum og Tips gemning på Supabase ved klik
+document.addEventListener("click", () => {
+  setTimeout(async () => {
+    for (const p of POSTS) { if (p.id && p.id > 100) await sbUpsert("posts", { id: p.id, data: p }); }
+    for (const t of TIPS) { if (t.id) await sbUpsert("tips", { id: t.id, data: t }); }
+  }, 400);
+});
+
+initSupabase();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+

@@ -1,0 +1,17 @@
+{
+  "name": "KBH Undergrund",
+  "short_name": "KBH Undergrund",
+  "description": "Live koncertkalender og guide til Københavns DIY- og undergrundsscene.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#101012",
+  "theme_color": "#101012",
+  "icons": [
+    {
+      "src": "icon.png?v=3",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

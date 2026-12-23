@@ -1,4 +1,4 @@
-const SB_URL = "https://supabase.co";
+const SB_URL = "https://" + "nylasnrhshrcinhwcytq.supabase.co";
 const SB_KEY = "sb_publishable_sEvpLF3g7HG33mNKzJ2HEg_iuM73-V8";
 
 const SOURCES = [

@@ -719,6 +719,57 @@ setInterval(() => {
     }
   }
 }, 250);
+/* === UDSKIFT "ALLE ARRANGØRER"-DROPDOWN MED PRIS-FILTER === */
+window._fPrice = "";
+
+setInterval(() => {
+  const crewSel = Array.from(document.querySelectorAll("select")).find(s =>
+    s.options[0] && /^(Alle arrangører|All organizers|All crews)$/i.test(s.options[0].textContent.trim())
+  );
+  if (crewSel) {
+    crewSel.innerHTML = lang === "da"
+      ? `<option value="">Alle priser</option><option value="free">Kun gratis entré</option><option value="100">Maks 100 kr.</option>`
+      : `<option value="">All prices</option><option value="free">Free entry only</option><option value="100">Max 100 DKK</option>`;
+    crewSel.value = window._fPrice || "";
+    crewSel.onchange = () => {
+      window._fPrice = crewSel.value;
+      render();
+    };
+  }
+
+  const appEl = document.getElementById("app");
+  if (tab === "events" && appEl) {
+    // Find hvert enkelt koncertkort via [+ Info]-knappen og gå op til kortets ydre ramme
+    const infoBtns = Array.from(appEl.querySelectorAll("button, span, div")).filter(el => el.children.length === 0 && /\[\+\s*Info\]/i.test(el.textContent));
+    let shown = 0;
+
+    infoBtns.forEach(btn => {
+      let card = btn.parentElement;
+      while (card && card !== appEl && !/ENTRÉ:|GRATIS ENTRÉ|ENTRY:|FREE ENTRY/i.test(card.textContent)) {
+        card = card.parentElement;
+      }
+      if (!card || card === appEl) return;
+
+      const txt = card.textContent || "";
+      const isFree = /gratis entré|free entry|entr[eé]:\s*0\s*kr/i.test(txt);
+      const pm = txt.match(/entr[eé]:\s*(\d{1,3})\s*kr/i);
+      const numPrice = isFree ? 0 : (pm ? Number(pm[1]) : null);
+
+      let hide = false;
+      if (window._fPrice === "free" && !isFree) hide = true;
+      if (window._fPrice === "100" && (numPrice === null || numPrice > 100)) hide = true;
+
+      card.style.display = hide ? "none" : "";
+      if (!hide) shown++;
+    });
+
+    // Opdater også tælleren KOMMENDE SHOWS (X), når et prisfilter er valgt
+    if (window._fPrice && infoBtns.length > 0) {
+      const hdr = Array.from(appEl.querySelectorAll("*")).find(el => el.children.length === 0 && /^(KOMMENDE SHOWS|UPCOMING SHOWS)\s*\(\d+\)/i.test(el.textContent.trim()));
+      if (hdr) hdr.textContent = hdr.textContent.replace(/\(\d+\)/, `(${shown})`);
+    }
+  }
+}, 150);
 </script>
 </body>
 </html>

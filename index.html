@@ -697,13 +697,18 @@ document.addEventListener("click", (e) => {
 
 setInterval(() => {
   const appEl = document.getElementById("app");
-  if (tab === "events" && _fromVenues && appEl && !document.getElementById("backToVenuesBtn")) {
-    const b = document.createElement("button");
-    b.id = "backToVenuesBtn";
-    b.className = "btn y";
-    b.style.cssText = "width:100%;margin-bottom:10px;text-align:left;font-weight:700;";
-    b.textContent = lang === "da" ? "← Tilbage til Steder" : "← Back to Venues";
-    appEl.insertBefore(b, appEl.firstChild);
+  if (!appEl) return;
+  const resetEl = Array.from(appEl.querySelectorAll("button, a, span")).find(el => /^(Nulstil|Reset)$/i.test(el.textContent.trim()));
+  if (tab === "events" && _fromVenues && resetEl) {
+    resetEl.style.display = "none";
+    if (!document.getElementById("backToVenuesBtn")) {
+      const b = document.createElement("button");
+      b.id = "backToVenuesBtn";
+      b.className = "btn y";
+      b.style.cssText = "padding:4px 10px;font-size:0.75rem;font-weight:700;";
+      b.textContent = lang === "da" ? "← Tilbage til Steder" : "← Back to Venues";
+      resetEl.parentNode.insertBefore(b, resetEl);
+    }
   }
 }, 250);
 </script>

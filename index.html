@@ -671,7 +671,7 @@ document.addEventListener("click", () => {
 });
 
 initSupabase();
-     /* === TILBAGE TIL STEDER / ARRANGØRER (HUSK SCROLL-POSITION) === */
+/* === TILBAGE TIL STEDER / ARRANGØRER (HUSK SCROLL-POSITION) === */
 let _backScroll = 0;
 let _fromTab = "";
 
@@ -684,13 +684,14 @@ document.addEventListener("click", (e) => {
     if (typeof fVen !== "undefined") fVen = "";
     if (typeof fVenue !== "undefined") fVenue = "";
     if (typeof fCrew !== "undefined") fCrew = "";
+    if (typeof fOrg !== "undefined") fOrg = "";
     document.querySelectorAll("#app select").forEach(s => { s.value = ""; });
     tab = targetTab;
     ui(); render();
     setTimeout(() => window.scrollTo(0, _backScroll), 30);
     return;
   }
-  if (tab === "venues" || tab === "crews") {
+  if (tab === "venues" || tab === "crews" || tab === "organizers" || tab === "orgs") {
     const prevTab = tab;
     _backScroll = window.scrollY;
     setTimeout(() => { if (tab === "events") _fromTab = prevTab; }, 50);
@@ -710,7 +711,7 @@ setInterval(() => {
       b.id = "backToVenuesBtn";
       b.className = "btn y";
       b.style.cssText = "padding:4px 10px;font-size:0.75rem;font-weight:700;";
-      b.textContent = _fromTab === "crews"
+      b.textContent = _fromTab !== "venues"
         ? (lang === "da" ? "← Tilbage til Arrangører" : "← Back to Organizers")
         : (lang === "da" ? "← Tilbage til Steder" : "← Back to Venues");
       resetEl.parentNode.insertBefore(b, resetEl);

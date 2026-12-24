@@ -47,8 +47,8 @@ function parseDate(txt) {
   return null;
 }
 
-function cleanTitle(raw) {
-  return raw.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#038;/g, "&").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
+function cleanTxt(raw) {
+  return raw.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#038;/g, "&").replace(/&quot;/g, '"').replace(/&#8211;|&ndash;/g, "-").replace(/\s+/g, " ").trim();
 }
 
 const handler = async function () {
@@ -64,7 +64,12 @@ const handler = async function () {
     if (r.ok) existing = await r.json();
   } catch (e) {}
 
-  const seen = new Set(existing.map(x => `${(x.data?.venue || "").toLowerCase()}|${x.data?.date}|${(x.data?.title || "").toLowerCase().slice(0, 18)}`));
+  const byKey = new Map();
+  existing.forEach(x => {
+    const k = `${(x.data?.venue || "").toLowerCase()}|${x.data?.date}|${(x.data?.title || "").toLowerCase().replace(/[^a-z0-9æøå]/g, "").slice(0, 16)}`;
+    byKey.set(k, x);
+  });
+
   let added = 0;
 
   for (const src of SOURCES) {
@@ -72,34 +77,51 @@ const handler = async function () {
       const res = await fetch(src.url, { headers: { "User-Agent": "KBH-Undergrund-Bot/1.0" } });
       if (!res.ok) continue;
       const html = await res.text();
-      const blocks = html.match(/<(article|li|div|tr)[^>]*>[\s\S]{40,1200}?<\/\1>/gi) || [];
+      const blocks = html.match(/<(article|li|div|tr)[^>]*>[\s\S]{40,1400}?<\/\1>/gi) || [];
 
       for (const b of blocks) {
         const d = parseDate(b);
         if (!d || d < today || d > maxDate) continue;
         const h = b.match(/<(h[1-4]|a)[^>]*>([\s\S]{3,140}?)<\/\1>/i);
         if (!h) continue;
-        const title = cleanTitle(h[2]).toUpperCase();
+        const title = cleanTxt(h[2]).toUpperCase();
         if (title.length < 3 || title.length > 90 || /^(LÆS MERE|READ MORE|KØB BILLET|TICKETS|PROGRAM|INFO|KONCERT|EVENTS)$/.test(title)) continue;
 
-        const key = `${src.venue.toLowerCase()}|${d}|${title.toLowerCase().slice(0, 18)}`;
-        if (seen.has(key)) continue;
-        seen.add(key);
-
+        const key = `${src.venue.toLowerCase()}|${d}|${title.toLowerCase().replace(/[^a-z0-9æøå]/g, "").slice(0, 16)}`;
         const tm = b.match(/\b([01]\d|2[0-3])[:\.]([0-5]\d)\b/);
         const time = tm ? `${tm[1]}:${tm[2]}` : "20:00";
         const pm = b.match(/(\d{2,3})\s*(kr|dkk)/i);
         const price = /gratis|free entry|fri entr/i.test(b) ? 0 : (pm ? Number(pm[1]) : null);
 
+        let desc = "";
+        const ps = b.match(/<p[^>]*>([\s\S]{25,280}?)<\/p>/gi) || [];
+        for (const pTag of ps) {
+          const cand = cleanTxt(pTag);
+          if (cand.length >= 25 && cand.toLowerCase() !== title.toLowerCase() && !/^(døre|doors|entré|pris|kr\.|dkk|\d{1,2}[\.:]\d{2})/i.test(cand)) {
+            desc = cand.slice(0, 220);
+            break;
+          }
+        }
+
+        const prev = byKey.get(key);
+        if (prev) {
+          if ((prev.data.price === null && price !== null) || (!prev.data.desc && desc)) {
+            const updated = { ...prev.data, price: price !== null ? price : prev.data.price, time: tm ? time : prev.data.time, desc: desc || prev.data.desc, descEn: desc || prev.data.descEn };
+            await fetch(`${SB_URL}/rest/v1/events`, { method: "POST", headers: hdr, body: JSON.stringify({ id: prev.id, data: updated }) });
+            byKey.set(key, { id: prev.id, data: updated });
+          }
+          continue;
+        }
+
         const id = Date.now() + Math.floor(Math.random() * 100000);
         const ev = {
           id, date: d, time, title, venue: src.venue, dist: src.dist,
           crew: src.crew, genre: src.genre, price, feat: false, url: src.url,
-          desc: "Hentet automatisk fra " + src.venue + "s program.",
-          descEn: "Automatically fetched from " + src.venue + "'s program."
+          desc, descEn: desc
         };
 
         await fetch(`${SB_URL}/rest/v1/events`, { method: "POST", headers: hdr, body: JSON.stringify({ id, data: ev }) });
+        byKey.set(key, { id, data: ev });
         added++;
       }
     } catch (e) {}

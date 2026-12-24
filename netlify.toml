@@ -1,0 +1,2 @@
+[functions."hent-koncerter"]
+schedule = "0 3 * * *"

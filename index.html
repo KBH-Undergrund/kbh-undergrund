@@ -670,6 +670,42 @@ document.addEventListener("click", () => {
 });
 
 initSupabase();
+     /* === TILBAGE TIL STEDER (HUSK SCROLL-POSITION) === */
+let _venuesScroll = 0;
+let _fromVenues = false;
+
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest("button");
+  if (!btn) return;
+  if (btn.id === "backToVenuesBtn") {
+    _fromVenues = false;
+    if (typeof fVen !== "undefined") fVen = "";
+    if (typeof fVenue !== "undefined") fVenue = "";
+    document.querySelectorAll("#app select").forEach(s => { s.value = ""; });
+    tab = "venues";
+    ui(); render();
+    setTimeout(() => window.scrollTo(0, _venuesScroll), 30);
+    return;
+  }
+  if (tab === "venues") {
+    _venuesScroll = window.scrollY;
+    setTimeout(() => { if (tab === "events") _fromVenues = true; }, 50);
+  } else if (btn.dataset?.tab || btn.closest(".tabs, nav")) {
+    _fromVenues = false;
+  }
+}, true);
+
+setInterval(() => {
+  const appEl = document.getElementById("app");
+  if (tab === "events" && _fromVenues && appEl && !document.getElementById("backToVenuesBtn")) {
+    const b = document.createElement("button");
+    b.id = "backToVenuesBtn";
+    b.className = "btn y";
+    b.style.cssText = "width:100%;margin-bottom:10px;text-align:left;font-weight:700;";
+    b.textContent = lang === "da" ? "← Tilbage til Steder" : "← Back to Venues";
+    appEl.insertBefore(b, appEl.firstChild);
+  }
+}, 250);
 </script>
 </body>
 </html>

@@ -592,6 +592,7 @@ async function initSupabase() {
     localStorage.setItem("ug_tp_v11", JSON.stringify(TIPS));
   }
   const ev = await sbGet("events");
+  EVENTS = EVENTS.filter(x => !String(x.desc || "").toLowerCase().includes("hentet") && x.title !== "GOOGLE CALENDAR");   
   if (ev.length) {
     ev.forEach(r => {
       const idx = EVENTS.findIndex(x => String(x.id) === String(r.id));

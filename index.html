@@ -671,28 +671,31 @@ document.addEventListener("click", () => {
 });
 
 initSupabase();
-     /* === TILBAGE TIL STEDER (HUSK SCROLL-POSITION) === */
-let _venuesScroll = 0;
-let _fromVenues = false;
+     /* === TILBAGE TIL STEDER / ARRANGØRER (HUSK SCROLL-POSITION) === */
+let _backScroll = 0;
+let _fromTab = "";
 
 document.addEventListener("click", (e) => {
   const btn = e.target.closest("button");
   if (!btn) return;
   if (btn.id === "backToVenuesBtn") {
-    _fromVenues = false;
+    const targetTab = _fromTab || "venues";
+    _fromTab = "";
     if (typeof fVen !== "undefined") fVen = "";
     if (typeof fVenue !== "undefined") fVenue = "";
+    if (typeof fCrew !== "undefined") fCrew = "";
     document.querySelectorAll("#app select").forEach(s => { s.value = ""; });
-    tab = "venues";
+    tab = targetTab;
     ui(); render();
-    setTimeout(() => window.scrollTo(0, _venuesScroll), 30);
+    setTimeout(() => window.scrollTo(0, _backScroll), 30);
     return;
   }
-  if (tab === "venues") {
-    _venuesScroll = window.scrollY;
-    setTimeout(() => { if (tab === "events") _fromVenues = true; }, 50);
+  if (tab === "venues" || tab === "crews") {
+    const prevTab = tab;
+    _backScroll = window.scrollY;
+    setTimeout(() => { if (tab === "events") _fromTab = prevTab; }, 50);
   } else if (btn.dataset?.tab || btn.closest(".tabs, nav")) {
-    _fromVenues = false;
+    _fromTab = "";
   }
 }, true);
 
@@ -700,14 +703,16 @@ setInterval(() => {
   const appEl = document.getElementById("app");
   if (!appEl) return;
   const resetEl = Array.from(appEl.querySelectorAll("button, a, span")).find(el => /^(Nulstil|Reset)$/i.test(el.textContent.trim()));
-  if (tab === "events" && _fromVenues && resetEl) {
+  if (tab === "events" && _fromTab && resetEl) {
     resetEl.style.display = "none";
     if (!document.getElementById("backToVenuesBtn")) {
       const b = document.createElement("button");
       b.id = "backToVenuesBtn";
       b.className = "btn y";
       b.style.cssText = "padding:4px 10px;font-size:0.75rem;font-weight:700;";
-      b.textContent = lang === "da" ? "← Tilbage til Steder" : "← Back to Venues";
+      b.textContent = _fromTab === "crews"
+        ? (lang === "da" ? "← Tilbage til Arrangører" : "← Back to Organizers")
+        : (lang === "da" ? "← Tilbage til Steder" : "← Back to Venues");
       resetEl.parentNode.insertBefore(b, resetEl);
     }
   }

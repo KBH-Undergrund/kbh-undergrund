@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 
-
 <html lang="da">
 <head>
 <meta charset="UTF-8">
@@ -681,9 +680,9 @@ function _syncTopMenu() {
   const activeTab = _fromTab || tab;
   document.querySelectorAll("button, a").forEach(el => {
     const t = el.textContent.trim().toUpperCase();
-    const isNav = el.closest("nav, .tabs") || /^(KONCERTER|SHOWS|STEDER|VENUES|ARRANGØRER|ORGANIZERS|FORUM|TIP OS|SUBMIT)$/.test(t);
+    const isNav = el.closest("nav, .tabs") || /^(KONCERTER|SHOWS|GIGS|STEDER|VENUES|ARRANGØRER|ORGANIZERS|FORUM|TIP OS|SUBMIT|TIP US)$/.test(t);
     if (!isNav) return;
-    const isEvents = /^(KONCERTER|SHOWS)$/.test(t);
+    const isEvents = /^(KONCERTER|SHOWS|GIGS)$/.test(t);
     const isVenues = /^(STEDER|VENUES)$/.test(t);
     const isOrgs = /^(ARRANGØRER|ORGANIZERS)$/.test(t);
     if (!isEvents && !isVenues && !isOrgs) return;
@@ -722,7 +721,7 @@ document.addEventListener("click", (e) => {
     return;
   }
   const t = btn.textContent.trim().toUpperCase();
-  if (/^(KONCERTER|SHOWS|STEDER|VENUES|ARRANGØRER|ORGANIZERS|FORUM|TIP OS|SUBMIT)$/.test(t)) {
+  if (/^(KONCERTER|SHOWS|GIGS|STEDER|VENUES|ARRANGØRER|ORGANIZERS|FORUM|TIP OS|SUBMIT|TIP US)$/.test(t)) {
     _fromTab = "";
     setTimeout(_syncTopMenu, 20);
     return;

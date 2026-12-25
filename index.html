@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 
-
 <html lang="da">
 <head>
 <meta charset="UTF-8">
@@ -691,7 +690,7 @@ function _syncTopMenu() {
     const shouldBeActive =
       (activeTab === "events" && isEvents) ||
       (activeTab === "venues" && isVenues) ||
-      (activeTab !== "events" && activeTab !== "venues" && isOrgs);
+         ((activeTab === "crews" || activeTab === "organizers" || activeTab === "orgs") && isOrgs);
 
     if (shouldBeActive) {
       el.classList.add("act", "active", "on");

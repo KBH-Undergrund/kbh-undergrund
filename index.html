@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 
-
 <html lang="da">
 <head>
 <meta charset="UTF-8">
@@ -117,7 +116,7 @@ let myGoing = JSON.parse(localStorage.getItem("ug_mygoing") || "[]");
 let goingCnt = JSON.parse(localStorage.getItem("ug_goingcnt") || "{}");
 let openC = {}, fD = "ALL", fB = "ALL", fG = "ALL", fC = "ALL", fFree = false;
 
-const GENRES = ["Punk","Metal","Rock","Rap / Hip-Hop","DJ / Club","Eksperimentelt","Singer-songwriter","Reggae / Dub","Andet"];
+const GENRES = ["Punk","Metal","Rock","Rap / Hip-Hop","DJ / Club","Eksperimentelt","Singer-songwriter","Reggae / Dub","Pop / R&B","Andet"];
 const DISTS = ["København K","Vesterbro","Nørrebro","Østerbro","Nordvest","Christiania","Amager","Frederiksberg","Valby","Vanløse","Refshaleøen","Storkøbenhavn"];
 
 let VENUES = JSON.parse(localStorage.getItem("ug_ven_v19") || "null") || [
@@ -673,9 +672,37 @@ document.addEventListener("click", () => {
 });
 
 initSupabase();
-/* === TILBAGE TIL STEDER / ARRANGØRER (HUSK SCROLL-POSITION) === */
+/* === TILBAGE TIL STEDER / ARRANGØRER (HUSK SCROLL & TOPMENU) === */
 let _backScroll = 0;
 let _fromTab = "";
+
+function _syncTopMenu() {
+  const activeTab = _fromTab || tab;
+  document.querySelectorAll("button, a").forEach(el => {
+    const t = el.textContent.trim().toUpperCase();
+    const isNav = el.closest("nav, .tabs") || /^(KONCERTER|SHOWS|STEDER|VENUES|ARRANGØRER|ORGANIZERS|FORUM|TIP OS|SUBMIT)$/.test(t);
+    if (!isNav) return;
+    const isEvents = /^(KONCERTER|SHOWS)$/.test(t);
+    const isVenues = /^(STEDER|VENUES)$/.test(t);
+    const isOrgs = /^(ARRANGØRER|ORGANIZERS)$/.test(t);
+    if (!isEvents && !isVenues && !isOrgs) return;
+
+    const shouldBeActive =
+      (activeTab === "events" && isEvents) ||
+      (activeTab === "venues" && isVenues) ||
+      (activeTab !== "events" && activeTab !== "venues" && isOrgs);
+
+    if (shouldBeActive) {
+      el.classList.add("act", "active", "on");
+      el.style.borderColor = "#f59e0b";
+      el.style.color = "#f59e0b";
+    } else {
+      el.classList.remove("act", "active", "on");
+      el.style.borderColor = "";
+      el.style.color = "";
+    }
+  });
+}
 
 document.addEventListener("click", (e) => {
   const btn = e.target.closest("button");
@@ -687,24 +714,30 @@ document.addEventListener("click", (e) => {
     if (typeof fVenue !== "undefined") fVenue = "";
     if (typeof fCrew !== "undefined") fCrew = "";
     if (typeof fOrg !== "undefined") fOrg = "";
-    document.querySelectorAll("#app select").forEach(s => { s.value = ""; });
+    document.querySelectorAll("select").forEach(s => { s.value = ""; });
     tab = targetTab;
-    ui(); render();
-    setTimeout(() => window.scrollTo(0, _backScroll), 30);
+    ui(); render(); _syncTopMenu();
+    setTimeout(() => { window.scrollTo(0, _backScroll); _syncTopMenu(); }, 30);
+    return;
+  }
+  const t = btn.textContent.trim().toUpperCase();
+  if (/^(KONCERTER|SHOWS|STEDER|VENUES|ARRANGØRER|ORGANIZERS|FORUM|TIP OS|SUBMIT)$/.test(t)) {
+    _fromTab = "";
+    setTimeout(_syncTopMenu, 20);
     return;
   }
   if (tab === "venues" || tab === "crews" || tab === "organizers" || tab === "orgs") {
-    const prevTab = tab;
+      _fromTab = tab;
     _backScroll = window.scrollY;
-    setTimeout(() => { if (tab === "events") _fromTab = prevTab; }, 50);
-  } else if (btn.dataset?.tab || btn.closest(".tabs, nav")) {
-    _fromTab = "";
+    _syncTopMenu();
+    setTimeout(() => { if (tab !== "events") _fromTab = ""; _syncTopMenu(); }, 10);
   }
 }, true);
 
 setInterval(() => {
   const appEl = document.getElementById("app");
   if (!appEl) return;
+  if (_fromTab) _syncTopMenu();
   const resetEl = Array.from(appEl.querySelectorAll("button, a, span")).find(el => /^(Nulstil|Reset)$/i.test(el.textContent.trim()));
   if (tab === "events" && _fromTab && resetEl) {
     resetEl.style.display = "none";
@@ -719,7 +752,7 @@ setInterval(() => {
       resetEl.parentNode.insertBefore(b, resetEl);
     }
   }
-}, 250);
+}, 200);
 /* === UDSKIFT "ALLE ARRANGØRER"-DROPDOWN MED PRIS-FILTER === */
 window._fPrice = "";
 

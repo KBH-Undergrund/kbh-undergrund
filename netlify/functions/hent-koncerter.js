@@ -30,7 +30,8 @@ const SOURCES = [
   { venue: "Underwerket", dist: "Valby", crew: "Husets Frivillige Bookere", genre: "Metal", url: "https://underwerket.dk" },
   { venue: "Råhuset", dist: "Vesterbro", crew: "Husets Frivillige Bookere", genre: "Punk", url: "https://kk.dk" },
   { venue: "Huset-KBH / Stairway", dist: "Vanløse", crew: "Husets Frivillige Bookere", genre: "Rock", url: "https://kk.dk" },
-  { venue: "Kraftwerket", dist: "Valby", crew: "Husets Frivillige Bookere", genre: "Punk", url: "https://kk.dk" }
+  { venue: "Kraftwerket", dist: "Valby", crew: "Husets Frivillige Bookere", genre: "Punk", url: "https://kk.dk" },
+  { venue: "Byhaven", dist: "København K", crew: "Husets Frivillige Bookere", genre: "Rock", url: "https://byhavenkbh.dk" }
 ];
 const months = {
   jan: "01", januar: "01", january: "01",

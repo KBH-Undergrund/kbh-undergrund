@@ -174,6 +174,15 @@ const handler = async function () {
     } catch (e) {}
   }
 
+  const cutObj = new Date();
+  cutObj.setDate(cutObj.getDate() - 7);
+  const cutDate = cutObj.toISOString().slice(0, 10);
+  for (const x of existing) {
+    if (x.data?.date && x.data.date < cutDate) {
+      await fetch(`${SB_URL}/rest/v1/events?id=eq.${x.id}`, { method: "DELETE", headers: hdr });
+    }
+  }
+
   return { statusCode: 200, body: JSON.stringify({ ok: true, added }) };
 };
 

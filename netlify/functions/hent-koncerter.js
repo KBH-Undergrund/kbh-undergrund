@@ -86,7 +86,7 @@ const handler = async function () {
       const res = await fetch(src.url, { headers: { "User-Agent": "KBH-Undergrund-Bot/1.0" } });
       if (!res.ok) continue;
       const html = await res.text();
-      const blocks = html.match(/<(article|li|div|tr)[^>]*>[\s\S]{40,3500}?<\/\1>/gi) || [];
+      const blocks = html.match(/<(article|li|div|tr)[^>]*>[\s\S]{40,8000}?<\/\1>/gi) || [];
 
       for (const b of blocks) {
         const d = parseDate(b);

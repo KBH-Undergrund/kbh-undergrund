@@ -31,7 +31,8 @@ const SOURCES = [
   { venue: "Råhuset", dist: "Vesterbro", crew: "Husets Frivillige Bookere", genre: "Punk", url: "https://kk.dk" },
   { venue: "Huset-KBH / Stairway", dist: "Vanløse", crew: "Husets Frivillige Bookere", genre: "Rock", url: "https://kk.dk" },
   { venue: "Kraftwerket", dist: "Valby", crew: "Husets Frivillige Bookere", genre: "Punk", url: "https://kk.dk" },
-  { venue: "Byhaven", dist: "København K", crew: "Husets Frivillige Bookere", genre: "Rock", url: "https://byhavenkbh.dk" }
+  { venue: "Byhaven", dist: "København K", crew: "Husets Frivillige Bookere", genre: "Rock", url: "https://byhavenkbh.dk" },
+  { venue: "Ungdomshuset (D61)", dist: "Nordvest", crew: "Husets Frivillige Bookere", genre: "Punk", url: "https://www.ungdomshuset.dk" }
 ];
 const months = {
   jan: "01", januar: "01", january: "01",
@@ -118,6 +119,7 @@ const handler = async function () {
       for (const b of blocks) {
         if (src.venue === "Hotel Cecil" && /\bCOMEDY\b/i.test(b)) continue;
         if (src.venue === "RUST" && /RUST NATKLUB/i.test(b)) continue;
+        if (src.venue === "Ungdomshuset (D61)" && /LEGESTUE|STYRKETRÆNING|MANDAGSMØDE|SPILCAFÉ|FOLKEKØKKEN/i.test(b)) continue;
         if (src.url === "https://vega.dk") {
           if (/RUNDVISNING|VEGA BACKSTAGE/i.test(b)) continue;
           if (src.venue === "Ideal Bar" && !/Ideal Bar/i.test(b)) continue;

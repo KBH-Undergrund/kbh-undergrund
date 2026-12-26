@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 
-
 <html lang="da">
 <head>
 <meta charset="UTF-8">
@@ -164,7 +163,8 @@ let VENUES = JSON.parse(localStorage.getItem("ug_ven_v19") || "null") || [
 {name:"Kraftwerket",dist:"Valby",adr:"Valgårdsvej 2, 2500 Valby",vibe:"Brugerdrevet kultur- og aktivitetshus i Valby for unge med fokus på DIY-koncerter, kreative værksteder, folkekøkken og subkultur.",vibeEn:"User-run youth cultural house in Valby dedicated to DIY concerts, creative workshops, communal dinners, and subculture.",g:["Punk","Rap / Hip-Hop","Metal","Singer-songwriter"],url:"https://kk.dk"},
 {name:"Den Grå Hal",dist:"Christiania",adr:"Refshalevej 2, Christiania",vibe:"Christianias legendariske, rå koncert- og kulturhal med højt til loftet og plads til store undergrunds- og alternative koncerter.",vibeEn:"Christiania's legendary, raw concert and cultural hall with high ceilings hosting major underground and alternative shows.",g:["Rock","Punk","Rap / Hip-Hop","Reggae / Dub"],url:"https://dengraahal.dk"},
 {name:"Forbrændingen",dist:"Storkøbenhavn",adr:"Vestergårdsvej 1, 2620 Albertslund",vibe:"Råt regionalt spillested i et gammelt forbrændingsanlæg i Albertslund med stærk profil inden for rock, punk, hiphop og vækstlag.",vibeEn:"Raw regional venue inside a former incineration plant in Albertslund with a strong focus on rock, punk, hip-hop, and emerging acts.",g:["Rock","Punk","Metal","Rap / Hip-Hop"],url:"https://forbraendingen.dk"},
-{name:"Christianshavns Beboerhus",dist:"Christianshavn",adr:"Dronningensgade 34, 1420 København K",vibe:"Aktivistisk og hyggeligt brugerstyret kulturhus på Christianshavn med eksperimenterende koncerter, indie, folk og intim café- og salstemning.",vibeEn:"Activist, cozy user-run community house in Christianshavn hosting experimental gigs, indie, folk, and intimate hall shows.",g:["Eksperimentelt","Rock","Singer-songwriter"],url:"https://beboerhus.dk/program"}
+{name:"Christianshavns Beboerhus",dist:"Christianshavn",adr:"Dronningensgade 34, 1420 København K",vibe:"Aktivistisk og hyggeligt brugerstyret kulturhus på Christianshavn med eksperimenterende koncerter, indie, folk og intim café- og salstemning.",vibeEn:"Activist, cozy user-run community house in Christianshavn hosting experimental gigs, indie, folk, and intimate hall shows.",g:["Eksperimentelt","Rock","Singer-songwriter"],url:"https://beboerhus.dk/program"},
+  {name:"BRØK",dist:"Nordvest",adr:"Brønshøjvej 3, 2700 Brønshøj",vibe:"Københavnernes nye kulturhus i Brønshøj Gamle Skole ved Brønshøj Torv med intime koncerter, jazz, folk, blues og sangskrivere.",vibeEn:"Copenhagen's new cultural house in Brønshøj hosting intimate gigs, jazz, folk, blues, and singer-songwriters.",g:["Singer-songwriter","Rock","Indie"],url:"https://broek.kk.dk/kalender"}
 ];
 let CREWS = JSON.parse(localStorage.getItem("ug_cr_v12") || "null") || [
   {name:"The Bowery Room",focus:"Indie, Garage, Psych & Singer-songwriter",focusEn:"Indie, Garage, Psych & Singer-songwriter",bio:"Københavnsk koncertarrangør og bookingkollektiv der sætter intime indie-, garage-, psych- og alternative koncerter op på byens små scener.",bioEn:"Copenhagen concert promoter and booking collective staging intimate indie, garage, psych, and alternative gigs at the city's small venues."},
@@ -425,9 +425,9 @@ function openModal(mode) {
   const da = lang === "da";
   const closeBtn = '<button class="btn" onclick="document.getElementById(\'supMod\').style.display=\'none\'">'+(da ? 'LUK [×]' : 'CLOSE [×]')+'</button>';
   if (mode === "sup") {
-       document.getElementById("supBody").innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;"><strong style="color:#68b896;">★ '+(da ? 'STØT UNDERGRUNDEN' : 'SUPPORT THE UNDERGROUND')+'</strong>'+closeBtn+'</div><div class="box"><strong style="color:#f3f3f0;">'+(da ? 'BLIV SCENE SUPPORTER ('+SET.sp+' KR.)' : 'BECOME A SCENE SUPPORTER ('+SET.sp+' DKK)')+'</strong><p style="font-size:0.81rem;color:#c8c8d2;margin:8px 0;line-height:1.45;">'+(da ? 'Appen er 100% gratis DIY. Støt driften med et engangsbeløb via MobilePay Box: <b style="color:#e2aa52;">'+SET.mp+'</b> og lås op for:<br>• <b>★ Gem favoritter</b> direkte i appen<br>• <b>🔍 Søgefelt</b> til bands, steder og genrer<br>• <b>★ SUPPORTER-mærke & 400 tegn</b> i Forum' : 'This app is 100% free DIY. Support our work with a one-time contribution via MobilePay Box: <b style="color:#e2aa52;">'+SET.mp+'</b> to unlock:<br>• <b>★ Saved favorites</b> directly in the app<br>• <b>🔍 Search bar</b> for bands, venues & genres<br>• <b>★ SUPPORTER badge & 400 chars</b> in the Forum')+'</p><div style="display:flex;gap:6px;margin-top:10px;"><input id="scIn" placeholder="'+(da ? 'Indtast supporter-kode' : 'Enter supporter code')+'"><button class="btn y" onclick="actSup()">'+(da ? 'AKTIVER' : 'ACTIVATE')+'</button></div>'+(sup ? '<div style="margin-top:10px;text-align:right;"><button class="btn" style="font-size:0.72rem;color:#9292a0;" onclick="localStorage.removeItem(\'ug_sup\');sup=false;ui();render();document.getElementById(\'supMod\').style.display=\'none\';">'+(da ? 'Slå Supporter fra' : 'Turn off Supporter')+'</button></div>' : '')+'</div>';
-  } else {
-    document.getElementById("supBody").innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;"><strong style="color:#e2aa52;">★ '+(da ? 'TILKØB FOR ARRANGØRER' : 'ORGANIZER PERKS')+'</strong>'+closeBtn+'</div><div class="box"><strong style="color:#f3f3f0;">'+(da ? 'FREMHÆV DIT SHOW ('+SET.fp+' KR.)' : 'FEATURE YOUR GIG ('+SET.fp+' DKK)')+'</strong><p style="font-size:0.81rem;color:#c8c8d2;margin-top:8px;">'+(da ? 'Små DIY-arrangører er altid gratis. Vil du have din koncert fastgjort øverst som <b style="color:#e2aa52;">★ UGENS TIP</b> i 5 dage op til showet? Overfør '+SET.fp+' kr. til MobilePay Box: <b style="color:#e2aa52;">'+SET.mp+'</b> og skriv koncertnavnet i beskeden.' : 'Small DIY organizers are always free. Want your show pinned at the top as <b style="color:#e2aa52;">★ FEATURED GIG</b> for 5 days leading up to the show? Transfer '+SET.fp+' DKK to MobilePay Box: <b style="color:#e2aa52;">'+SET.mp+'</b> and include the gig title in the note.')+'</p></div>';
+          document.getElementById("supBody").innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;"><strong style="color:#68b896;">★ '+(da ? 'STØT UNDERGRUNDEN' : 'SUPPORT THE UNDERGROUND')+'</strong>'+closeBtn+'</div><div class="box"><strong style="color:#f3f3f0;">'+(da ? 'BLIV SCENE SUPPORTER ('+SET.sp+' KR.)' : 'BECOME A SCENE SUPPORTER ('+SET.sp+' DKK)')+'</strong><p style="font-size:0.81rem;color:#c8c8d2;margin:8px 0;line-height:1.45;">'+(da ? 'Appen er 100% gratis DIY. Støt driften med et engangsbeløb og lås op for:<br>• ★ <b>Gem favoritter</b> direkte i appen<br>• 🔍 <b>Søgefelt</b> til bands, steder og genrer<br>• ★ <b>SUPPORTER-mærke & 400 tegn</b> i Forum' : 'This app is 100% free DIY. Support our work with a one-time contribution to unlock:<br>• ★ <b>Saved favorites</b> directly in the app<br>• 🔍 <b>Search bar</b> for bands, venues & genres<br>• ★ <b>SUPPORTER badge & 400 chars</b> in the Forum')+'</p><p style="font-size:0.78rem;color:#9292a0;margin:8px 0 6px 0;">'+(da ? 'Eller overfør til MobilePay Box: <b style="color:#e2aa52">'+SET.mp+'</b> (ved MobilePay kan der gå op til et par dage, før du modtager din kode):' : 'Or transfer to MobilePay Box: <b style="color:#e2aa52">'+SET.mp+'</b> (MobilePay may take up to a couple of days before you receive your code):')+'</p><div style="display:flex;gap:6px;"><input id="scIn" placeholder="'+(da ? 'Indtast supporter-kode' : 'Enter supporter code')+'"><button class="btn y" onclick="actSup()">'+(da ? 'AKTIVER' : 'ACTIVATE')+'</button></div>'+(sup ? '<div style="margin-top:10px;text-align:right;"><button class="btn" style="font-size:0.72rem;color:#9292a0;" onclick="localStorage.removeItem(\'ug_sup\');sup=false;ui();render();document.getElementById(\'supMod\').style.display=\'none\';">'+(da ? 'Slå Supporter fra' : 'Turn off Supporter')+'</button></div>' : '')+'</div>';
+   } else {
+ document.getElementById("supBody").innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;"><strong style="color:#e2aa52;">★ '+(da ? 'TILKØB FOR ARRANGØRER' : 'ORGANIZER PERKS')+'</strong>'+closeBtn+'</div><div class="box"><strong style="color:#f3f3f0;">'+(da ? 'FREMHÆV DIT SHOW ('+SET.fp+' KR.)' : 'FEATURE YOUR GIG ('+SET.fp+' DKK)')+'</strong><p style="font-size:0.81rem;color:#c8c8d2;margin-top:8px;">'+(da ? 'Små DIY-arrangører er altid gratis. Vil du have din koncert fastgjort øverst som <b style="color:#e2aa52;">★ UGENS TIP</b> i 5 dage op til showet? Overfør '+SET.fp+' kr. til MobilePay Box: <b style="color:#e2aa52;">'+SET.mp+'</b> og skriv koncertnavnet i beskeden.' : 'Small DIY organizers are always free. Want your show pinned at the top as <b style="color:#e2aa52;">★ FEATURED GIG</b> for 5 days leading up to the show? Transfer '+SET.fp+' DKK to MobilePay Box: <b style="color:#e2aa52;">'+SET.mp+'</b> and include the gig title in the note.')+'</p></div>';
   }
   document.getElementById("supMod").style.display = "block";
 }
@@ -786,8 +786,8 @@ setInterval(() => {
       if (!card || card === appEl) return;
 
       const txt = card.textContent || "";
-      const isFree = /gratis entré|free entry|entr[eé]:\s*0\s*kr/i.test(txt);
-      const pm = txt.match(/entr[eé]:\s*(\d{1,3})\s*kr/i);
+            const isFree = /gratis entré|free entry|(?:entr[eé]|entry):\s*0\s*(?:kr|dkk)/i.test(txt);
+      const pm = txt.match(/(?:entr[eé]|entry):\s*(\d{1,3})\s*(?:kr|dkk)/i);
       const numPrice = isFree ? 0 : (pm ? Number(pm[1]) : null);
 
       let hide = false;
@@ -805,6 +805,156 @@ setInterval(() => {
     }
   }
 }, 150);
+/* === PAYPAL / KORT / APPLE PAY BETALING + 7-DAGES FREMDATOVERING === */
+const PP_BASE = "https://www." + "paypal" + ".com/ncp/payment/";
+const PP_SUP_URL = PP_BASE + "EFV2CPNHGWBD4";
+const PP_FEAT_URL = PP_BASE + "WJL4LATT93UF2";
+
+(async function handlePayPalReturn() {
+  const params = new URLSearchParams(window.location.search);
+  const act = params.get("activated");
+  if (!act) return;
+  window.history.replaceState({}, document.title, window.location.pathname);
+
+  if (act === "supporter") {
+    sup = true;
+    localStorage.setItem("ug_sup", "1");
+    setTimeout(() => {
+      ui(); render();
+      alert(lang === "da"
+        ? "★ Tak for støtten! Scene Supporter er nu aktiveret med det samme."
+        : "★ Thank you for your support! Scene Supporter is now unlocked.");
+    }, 300);
+  }
+
+  if (act === "feat") {
+    const raw = localStorage.getItem("ug_pending_feat");
+    if (raw) {
+      localStorage.removeItem("ug_pending_feat");
+      try {
+        const pending = JSON.parse(raw);
+        if (typeof sbUpsert === "function") {
+          await sbUpsert("events", { id: pending.id, data: pending });
+        }
+        const idx = EVENTS.findIndex(x => String(x.id) === String(pending.id));
+        if (idx > -1) EVENTS[idx] = pending; else EVENTS.push(pending);
+        setTimeout(() => {
+          ui(); render();
+          alert(lang === "da"
+            ? `★ Betaling gennemført! "${pending.title}" er nu fremhævet fra ${pending.featFrom} til ${pending.featTo}.`
+            : `★ Payment complete! "${pending.title}" is now featured from ${pending.featFrom} to ${pending.featTo}.`);
+        }, 400);
+      } catch (e) {}
+    }
+  }
+})();
+
+function _syncScheduledFeatures() {
+  const today = new Date().toISOString().slice(0, 10);
+  let changed = false;
+  EVENTS.forEach(ev => {
+    if (ev.featFrom && ev.featTo) {
+      const shouldBeFeat = (today >= ev.featFrom && today <= ev.featTo);
+      if (Boolean(ev.feat) !== shouldBeFeat) {
+        ev.feat = shouldBeFeat;
+        changed = true;
+      }
+    }
+  });
+  if (changed) render();
+}
+setTimeout(_syncScheduledFeatures, 1200);
+
+setInterval(() => {
+  // 1. Supporter-boks: fuld bredde på betalingsknap over kode-feltet
+  const supMod = document.getElementById("supMod");
+  if (supMod && supMod.style.display !== "none" && !document.getElementById("ppSupPayBtn")) {
+    const inp = document.getElementById("scIn");
+    const row = inp?.parentElement;
+    if (row && row.parentElement) {
+      const wrap = document.createElement("div");
+      wrap.id = "ppSupPayBtn";
+      wrap.style.cssText = "margin:12px 0;padding:12px;border:1px solid #f59e0b;border-radius:8px;background:rgba(245,158,11,0.1);";
+      wrap.innerHTML = `
+        <div style="font-size:0.8rem;margin-bottom:8px;color:#fbbf24;font-weight:700;">
+          ${lang === "da" ? "⚡ Øjeblikkelig aktivering (Kort, Apple Pay eller PayPal):" : "⚡ Instant activation (Card, Apple Pay or PayPal):"}
+        </div>
+        <a href="${PP_SUP_URL}" class="btn y" style="display:block;text-align:center;font-weight:800;padding:10px 14px;border-radius:6px;text-decoration:none;font-size:0.88rem;">
+          ${lang === "da" ? "💳 Betal 29 kr. & bliv Supporter straks" : "💳 Pay 29 DKK & unlock Supporter now"}
+        </a>`;
+         row.parentElement.insertBefore(wrap, row.previousElementSibling);
+    }
+  }
+
+  // 2. Tilkøb for arrangører-boks: 7 dage + startdato + direkte betaling
+  const perkHead = Array.from(document.querySelectorAll("*")).find(el =>
+    el.children.length === 0 && /FREMHÆV DIT SHOW|FEATURE YOUR GIG/i.test(el.textContent)
+  );
+  const perkBox = perkHead?.closest(".box, [id*='Mod'], div[style*='border']");
+  if (perkBox && !document.getElementById("ppFeatModalBox")) {
+    const pTxt = perkBox.querySelector("p, div:not(:has(*))");
+    const descEl = Array.from(perkBox.querySelectorAll("p, div")).find(el => /5 dage op til showet|5 days leading up/i.test(el.textContent));
+   if (descEl) descEl.innerHTML = lang === "da"
+   ? "Små DIY-arrangører er altid gratis. Vil du have din koncert fastgjort øverst som <strong>★ UGENS TIP</strong> i <strong>7 dage</strong> fra en valgfri startdato? Betal 100 kr. herunder med kort, Apple Pay eller PayPal for øjeblikkelig aktivering – eller overfør til MobilePay Box: <strong>7412TN</strong> med koncertnavn i beskeden (ved MobilePay kan der gå op til et par dage før aktivering)."
+   : "Small DIY organizers are always free. Pin your show at the top as <strong>★ WEEKLY PICK</strong> for <strong>7 days</strong> from your chosen start date for 100 DKK below via Card, Apple Pay or PayPal for instant activation – or transfer to MobilePay Box: <strong>7412TN</strong> with the show title in the note (MobilePay may take up to a couple of days).";
+
+    const box = document.createElement("div");
+    box.id = "ppFeatModalBox";
+    box.style.cssText = "margin-top:12px;padding:12px;border:1px solid #f59e0b;border-radius:8px;background:rgba(245,158,11,0.1);display:flex;flex-direction:column;gap:8px;";
+    box.innerHTML = `
+      <input type="text" id="pfTitle" placeholder="${lang === "da" ? "Koncerttitel / Bandnavn *" : "Show title / Band name *"}" style="padding:8px;border-radius:6px;border:1px solid #555;background:#111;color:#fff;font-size:0.84rem;">
+      <select id="pfVenue" style="padding:8px;border-radius:6px;border:1px solid #555;background:#111;color:#fff;font-size:0.84rem;">
+        ${VENUES.map(v => `<option value="${v.name}">${v.name}</option>`).join("")}
+      </select>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <label style="flex:1;font-size:0.75rem;color:#ccc;">${lang === "da" ? "Koncertdato *" : "Show date *"}<br><input type="date" id="pfShowDate" style="width:100%;margin-top:3px;padding:7px;border-radius:6px;border:1px solid #555;background:#111;color:#fff;"></label>
+        <label style="flex:1;font-size:0.75rem;color:#fbbf24;font-weight:700;">${lang === "da" ? "Startdato for 7 dages fremhævning *" : "Start date (7 days feature) *"}<br><input type="date" id="pfStartDate" style="width:100%;margin-top:3px;padding:7px;border-radius:6px;border:1px solid #f59e0b;background:#111;color:#fff;"></label>
+      </div>
+      <button type="button" id="pfPayBtn" class="btn y" style="font-weight:800;padding:10px;font-size:0.88rem;margin-top:2px;">
+        ${lang === "da" ? "💳 Betal 100 kr. & Fremhæv i 7 dage" : "💳 Pay 100 DKK & Feature for 7 days"}
+      </button>`;
+    perkBox.appendChild(box);
+
+    const showInp = document.getElementById("pfShowDate");
+    const startInp = document.getElementById("pfStartDate");
+    showInp.onchange = () => {
+      if (showInp.value && !startInp.value) {
+        const d = new Date(showInp.value);
+        d.setDate(d.getDate() - 7);
+        const todayStr = new Date().toISOString().slice(0, 10);
+        const sug = d.toISOString().slice(0, 10);
+        startInp.value = sug < todayStr ? todayStr : sug;
+      }
+    };
+
+    document.getElementById("pfPayBtn").onclick = () => {
+      const title = document.getElementById("pfTitle").value.trim().toUpperCase();
+      const venue = document.getElementById("pfVenue").value;
+      const date = showInp.value;
+      const startStr = startInp.value || new Date().toISOString().slice(0, 10);
+      if (!title || !date) {
+        alert(lang === "da" ? "Udfyld venligst både Koncerttitel og Koncertdato først." : "Please fill in both Show title and Show date first.");
+        return;
+      }
+      const endObj = new Date(startStr);
+      endObj.setDate(endObj.getDate() + 7);
+      const endStr = endObj.toISOString().slice(0, 10);
+      const todayStr = new Date().toISOString().slice(0, 10);
+
+      // Find eksisterende show eller opret nyt med 7-dages fremhævning
+      const existing = EVENTS.find(e => e.venue === venue && e.date === date && e.title.includes(title.slice(0, 8)));
+      const evObj = existing
+        ? { ...existing, feat: (todayStr >= startStr && todayStr <= endStr), featFrom: startStr, featTo: endStr }
+        : { id: Date.now(), date, time: "20:00", title, venue, dist: (VENUES.find(v => v.name === venue)?.dist) || "København K", crew: "Husets Frivillige Bookere", genre: "Rock", feat: (todayStr >= startStr && todayStr <= endStr), featFrom: startStr, featTo: endStr, desc: "", descEn: "" };
+
+      localStorage.setItem("ug_pending_feat", JSON.stringify(evObj));
+      window.location.href = PP_FEAT_URL;
+    };
+  }
+}, 250);
+</script>
+</body>
+</html>
 </script>
 </body>
 </html>

@@ -116,7 +116,7 @@ let myGoing = JSON.parse(localStorage.getItem("ug_mygoing") || "[]");
 let goingCnt = JSON.parse(localStorage.getItem("ug_goingcnt") || "{}");
 let openC = {}, fD = "ALL", fB = "ALL", fG = "ALL", fC = "ALL", fFree = false;
 
-const GENRES = ["Punk","Metal","Rock","Rap / Hip-Hop","DJ / Club","Eksperimentelt","Singer-songwriter","Reggae / Dub","Pop / R&B","Andet"];
+const GENRES = ["Punk","Metal","Rock","Rap / Hip-Hop","DJ / Club","Eksperimentelt","Singer-songwriter","Reggae / Dub","Pop / R&B","Jazz","Andet"];
 const DISTS = ["København K","Vesterbro","Nørrebro","Østerbro","Nordvest","Christiania","Amager","Frederiksberg","Valby","Vanløse","Refshaleøen","Storkøbenhavn"];
 
 let VENUES = JSON.parse(localStorage.getItem("ug_ven_v19") || "null") || [
@@ -183,7 +183,14 @@ let CREWS = JSON.parse(localStorage.getItem("ug_cr_v12") || "null") || [
   {name:"Fast Forward / Klub-kollektiver",focus:"Techno, Industriel & Eksperimentelt",focusEn:"Techno, Industrial & Experimental",bio:"Uafhængige elektroniske kollektiver der skaber rå klubnætter i industrihaller og Kødbyen.",bioEn:"Independent electronic collectives creating raw club nights in industrial halls and the Meatpacking District."},
   {name:"Husets Frivillige Bookere",focus:"Blandet DIY & Vækstlag",focusEn:"Mixed DIY & Grassroots",bio:"De frivillige bookinggrupper bag Basement, Råhuset, Stengade, Loppen og Ungdomshuset.",bioEn:"The volunteer booking groups behind Basement, Råhuset, Stengade, Loppen, and Ungdomshuset."},
   {name:"Dispensary",focus:"Punk, Hardcore, Støj & Indie",focusEn:"Punk, Hardcore, Noise & Indie",bio:"Whisky- og ølbar på Nørrebrogade med egne intimkoncerter i kælderen og fokus på DIY-punk, screamo, noise og eksperimenterende rock.",bioEn:"Whisky and beer bar on Nørrebrogade hosting intimate basement gigs focusing on DIY punk, screamo, noise, and experimental rock."},
-  {name:"Mørkbar",focus:"Punk, Rock, Garage & Metal",focusEn:"Punk, Rock, Garage & Metal",bio:"Intim rock- og punkbar på Vesterbrogade der selv booker og afholder tætpakkede intimkoncerter med fokus på punk, garage og rock.",bioEn:"Intimate rock and punk bar on Vesterbrogade booking and hosting packed intimate gigs focusing on punk, garage, and rock."}
+  {name:"Mørkbar",focus:"Punk, Rock, Garage & Metal",focusEn:"Punk, Rock, Garage & Metal",bio:"Intim rock- og punkbar på Vesterbrogade der selv booker og afholder tætpakkede intimkoncerter med fokus på punk, garage og rock.",bioEn:"Intimate rock and punk bar on Vesterbrogade booking and hosting packed intimate gigs focusing on punk, garage, and rock."},
+  {name:"Colossal",focus:"Tung psych, post-metal & eksperimenterende",focusEn:"Heavy psych, post-metal & experimental",bio:"Københavnsk bookingbureau og koncertkollektiv bag A Colossal Weekend og tunge undergrundskoncerter.",bioEn:"Copenhagen booking agency and concert collective behind A Colossal Weekend and heavy underground shows."},
+  {name:"Vesterbro Rock Radio",focus:"DIY rock, garage & punk",focusEn:"DIY rock, garage & punk",bio:"Lokal rockredaktion på Vesterbro, der arrangerer koncerter og Vesterbro Rock Fest.",bioEn:"Local Vesterbro rock radio editorial hosting live gigs and Vesterbro Rock Fest."},
+  {name:"Part Time Records",focus:"Indie, post-punk & punk",focusEn:"Indie, post-punk & punk",bio:"Københavnsk DIY-pladeselskab med faste label-nights og koncerter på bl.a. Basement og Loppen.",bioEn:"Copenhagen DIY record label hosting label nights and gigs at Basement, Loppen, and beyond."},
+  {name:"Last Mile Records",focus:"Hardcore & punk",focusEn:"Hardcore & punk",bio:"Dansk DIY-hardcore- og punklabel, der arrangerer kompromisløse klubshows.",bioEn:"Danish DIY hardcore and punk label organizing uncompromising club shows."},
+  {name:"Extremely Rotten Productions",focus:"Old-school dødsmetal & grind",focusEn:"Old-school death metal & grind",bio:"Københavnsk undergrundslabel og koncertarrangør for ekstrem dødsmetal.",bioEn:"Copenhagen underground label and promoter for extreme death metal."},
+  {name:"K-Town Hardcore Fest",focus:"DIY hardcore, crust & punk",focusEn:"DIY hardcore, crust & punk",bio:"Frivilligt punk- og hardcorekollektiv med base i Ungdomshuset (D61).",bioEn:"Volunteer punk and hardcore collective based at Ungdomshuset (D61)."},
+  {name:"Fluid Sound Collective",focus:"Eksperimenterende klub & elektronisk live",focusEn:"Experimental club & electronic live",bio:"Københavnsk lyd- og klubkollektiv med fokus på ny elektronisk musik og visuelle live-sets.",bioEn:"Copenhagen sound and club collective focusing on forward-thinking electronic music and live sets."}
 ];
 VENUES.sort((a,b) => a.name.localeCompare(b.name, "da"));
 CREWS.sort((a,b) => a.name.localeCompare(b.name, "da"));
@@ -307,7 +314,7 @@ if (fD === "GOING" && !myGoing.some(x => String(x) === String(e.id))) return fal
       if (fB !== "ALL" && e.dist !== fB) return false;
       if (fG !== "ALL" && e.genre !== fG) return false;
       if (fC !== "ALL" && e.crew !== fC) return false;
-if (window.fV && e.venue !== window.fV) return false;
+if (window.fV && (e.venue || "").trim().toLowerCase() !== window.fV.trim().toLowerCase()) return false;
 if (sup && window.fQ && !(e.title+" "+e.venue+" "+e.genre+" "+(e.crew||"")).toLowerCase().includes(window.fQ.toLowerCase())) return false;
       return true;
     });
@@ -324,11 +331,13 @@ if (sup && window.fQ && !(e.title+" "+e.venue+" "+e.genre+" "+(e.crew||"")).toLo
       const o = !!openC[e.id], fv = favs.includes(e.id);
       const vO = VENUES.find(v => v.name === e.venue);
       const adr = vO ? vO.adr : e.dist;
-      const map = "https://google.com" + "/maps/search/?api=1&query="
- + encodeURIComponent(e.venue + " " + adr + " København");
-    const badgeHtml = e.price === 0
-      ? '<span class="tag" title="Filtrér på gratis entré" onclick="togFree(event)" style="color:#f2f0eb;display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><span style="width:7px;height:7px;border-radius:50%;background:#68b896;display:inline-block;"></span>'+(da?"GRATIS ENTRÉ":"FREE ENTRY")+'</span>'
-      : '<span class="tag">'+(da?'ENTRÉ: '+e.price+' KR.':'ENTRY: '+e.price+' DKK')+'</span>';
+      const map = "https://google.com" + "/maps/search/?api=1&query=" + encodeURIComponent(e.venue + " " + adr + " København");
+          const hasPrice = typeof e.price === "number" && !Number.isNaN(e.price);
+      const badgeHtml = e.price === 0
+        ? '<span class="tag" title="Filtrér på gratis entré" onclick="togFree(event)" style="color:#f2f0eb;display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><span style="width:7px;height:7px;border-radius:50%;background:#68b896;display:inline-block;"></span>'+(da?"GRATIS ENTRÉ":"FREE ENTRY")+'</span>'
+        : (hasPrice
+          ? '<span class="tag">'+(da?'ENTRÉ: '+e.price+' KR.':'ENTRY: '+e.price+' DKK')+'</span>'
+          : '<span class="tag" style="opacity:0.8;">'+(da?'TJEK BILLETLINK':'CHECK TICKET LINK')+'</span>');
  h += '<div class="card'+(e.feat?" feat":"")+(o?" open":"")+'" style="'+(o?'background:#1c1c24;border-color:#d89b3c;border-left:4px solid '+(e.feat?'#d89b3c':'#4da6ea')+';box-shadow:0 4px 18px rgba(216,155,60,0.15);':'')+'" onclick="tog(\''+e.id+'\')">' +
         (e.feat?'<div class="rib">★ '+(da?"UGENS TIP":"TIP OF THE WEEK")+'</div>':'') +
         '<div class="meta"><span>'+fmtDate(e.date, e.time)+'</span>'+badgeHtml+'</div>' +
@@ -350,7 +359,7 @@ if (sup && window.fQ && !(e.title+" "+e.venue+" "+e.genre+" "+(e.crew||"")).toLo
     app.innerHTML = (sup ? '<div style="margin-bottom:10px;"><input id="qBox" value="'+(window.fQ||"")+'" oninput="const sid=this.id;window.fQ=this.value;render();const q=document.getElementById(sid);if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length);}" placeholder="🔍 '+(da?"Søg band, sted eller genre...":"Search band, venue or genre...")+'"></div>' : '') + mapBox + h + (list.length === 0 ? '<p style="text-align:center;color:#9292a0;padding:24px;">'+(window.fV ? (da ? "Ingen shows på dette sted i øjeblikket." : "No gigs at this venue at the moment.") : (da ? "Ingen shows matcher filteret." : "No gigs match your filter."))+'</p>' : '');
    } else if (tab === "venues") {
     fBar.style.display = "none";
-          app.innerHTML = '<div class="head"><span>'+(da?"SPILLESTEDER":"VENUES")+' ('+VENUES.length+')</span></div>' + VENUES.map(v => '<div class="card" style="border-left-color:#3a3a48;cursor:pointer;" onclick="goV(this.dataset.ven)" data-ven="'+v.name+'"><div class="meta" style="align-items:flex-start;"><span style="font-size:0.95rem;color:#f3f3f0;">'+v.name+'</span><div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0;"><span class="tag">'+v.dist+'</span><button class="btn y" data-ven="'+v.name+'" onclick="event.stopPropagation();goV(this.dataset.ven)">'+(da?"Se shows":"See gigs")+'</button></div></div><div style="font-size:0.76rem;color:#9292a0;margin-bottom:6px;">'+v.adr+'</div><p style="font-size:0.83rem;color:#d4d4dc;margin-bottom:9px;">'+(da ? v.vibe : (v.vibeEn || v.vibe))+'</p><div class="tags">'+v.g.map(x=>'<span class="gtag" style="color:#e6e6ec;border-color:#3a3a48;">'+x+'</span>').join("")+'</div></div>').join("");
+          app.innerHTML = '<div class="head"><span>'+(da?"SPILLESTEDER":"VENUES")+' ('+VENUES.length+')</span></div>' + VENUES.map(v => '<div class="card" style="border-left-color:#3a3a48;cursor:pointer;" onclick="goV(this.dataset.ven)" data-ven="'+v.name+'"><div class="meta" style="align-items:flex-start;"><span style="font-size:0.95rem;color:#f3f3f0;">'+v.name+'</span><div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0;"><span class="tag">'+v.dist+'</span><button class="btn y" data-ven="'+v.name+'" onclick="event.stopPropagation();goV(this.dataset.ven)">'+(da?"Se shows":"See gigs")+'</button></div></div><div style="font-size:0.76rem;color:#9292a0;margin-bottom:6px;">'+v.adr+'</div><p style="font-size:0.83rem;color:#d4d4dc;margin-bottom:9px;">'+(da ? v.vibe : (v.vibeEn || v.vibe))+'</p><div class="tags">'+[...new Set(v.g)].map(x =>'<span class="gtag" style="color:#e6e6ec;border-color:#3a3a48;">'+x+'</span>').join("")+'</div></div>').join("");
   } else if (tab === "crews") {
     fBar.style.display = "none";
         app.innerHTML = '<div class="head"><span>'+(da?"ARRANGØRER":"ORGANIZERS")+' ('+CREWS.length+')</span></div>' + CREWS.map(c => '<div class="card" style="border-left-color:#3a3a48;cursor:default;"><div class="meta"><span style="font-size:0.95rem;color:#f3f3f0;">'+c.name+'</span><button class="btn y crew-btn" data-crew="'+c.name+'" onclick="goC(this.dataset.crew)">'+(da?"Se shows":"See gigs")+'</button></div><div style="font-size:0.76rem;color:#9292a0;margin-bottom:6px;">'+(da ? c.focus : (c.focusEn || c.focus))+'</div><p style="font-size:0.83rem;color:#d4d4dc;">'+(da ? c.bio : (c.bioEn || c.bio))+'</p></div>').join("");
@@ -756,21 +765,37 @@ setInterval(() => {
 }, 200);
 /* === UDSKIFT "ALLE ARRANGØRER"-DROPDOWN MED PRIS-FILTER === */
 window._fPrice = "";
+const _origRenderPrice = render;
+render = function() {
+  _origRenderPrice.apply(this, arguments);
+  const crewSel = Array.from(document.querySelectorAll("select")).find(s =>
+    s.options[0] && /^(Alle arrangører|All organizers|All crews)$/i.test(s.options[0].textContent.trim())
+  );
+  if (crewSel) {
+    crewSel.dataset.priceLang = lang;
+    crewSel.innerHTML = lang === "da"
+      ? `<option value="">Alle priser</option><option value="free">Kun gratis entré</option><option value="100">Maks 100 kr.</option>`
+      : `<option value="">All prices</option><option value="free">Free entry only</option><option value="100">Max 100 DKK</option>`;
+    crewSel.value = window._fPrice || "";
+    crewSel.onchange = () => { window._fPrice = crewSel.value; render(); };
+  }
+};
 
 setInterval(() => {
   const crewSel = Array.from(document.querySelectorAll("select")).find(s =>
     s.options[0] && /^(Alle arrangører|All organizers|All crews)$/i.test(s.options[0].textContent.trim())
   );
-  if (crewSel) {
-    crewSel.innerHTML = lang === "da"
-      ? `<option value="">Alle priser</option><option value="free">Kun gratis entré</option><option value="100">Maks 100 kr.</option>`
-      : `<option value="">All prices</option><option value="free">Free entry only</option><option value="100">Max 100 DKK</option>`;
-    crewSel.value = window._fPrice || "";
-    crewSel.onchange = () => {
-      window._fPrice = crewSel.value;
-      render();
-    };
-  }
+  if (crewSel && crewSel.dataset.priceLang !== lang) {
+ crewSel.dataset.priceLang = lang;
+ crewSel.innerHTML = lang === "da"
+   ? `<option value="">Alle priser</option><option value="free">Kun gratis entré</option><option value="100">Maks 100 kr.</option>`
+   : `<option value="">All prices</option><option value="free">Free entry only</option><option value="100">Max 100 DKK</option>`;
+ crewSel.value = window._fPrice || "";
+ crewSel.onchange = () => {
+   window._fPrice = crewSel.value;
+   render();
+ };
+}
 
   const appEl = document.getElementById("app");
   if (tab === "events" && appEl) {
@@ -879,7 +904,7 @@ setInterval(() => {
         <div style="font-size:0.8rem;margin-bottom:8px;color:#fbbf24;font-weight:700;">
           ${lang === "da" ? "⚡ Øjeblikkelig aktivering (Kort, Apple Pay eller PayPal):" : "⚡ Instant activation (Card, Apple Pay or PayPal):"}
         </div>
-        <a href="${PP_SUP_URL}" class="btn y" style="display:block;text-align:center;font-weight:800;padding:10px 14px;border-radius:6px;text-decoration:none;font-size:0.88rem;">
+        <a href="${PP_SUP_URL}" class="btn y" style="display:block;width:100%;box-sizing:border-box;white-space:normal;line-height:1.35;text-align:center;font-weight:800;padding:10px 12px;border-radius:6px;text-decoration:none;font-size:0.86rem;">
           ${lang === "da" ? "💳 Betal 29 kr. & bliv Supporter straks" : "💳 Pay 29 DKK & unlock Supporter now"}
         </a>`;
          row.parentElement.insertBefore(wrap, row.previousElementSibling);

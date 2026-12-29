@@ -1,42 +1,42 @@
-const SB_URL = "https://" + "nylasnrhshrcinhwcytq.supabase.co";
-const SB_KEY = "sb_publishable_sEvpLF3g7HG33mNKzJ2HEg_iuM73-V8";
+const { createClient } = require("@supabase/supabase-js");
 
 const SOURCES = [
   { venue: "Loppen", dist: "Christiania", crew: "Husets Frivillige Bookere", genre: "Rock", url: "https://loppen.dk" },
+  { venue: "Beta", dist: "Amager", crew: "Husets Frivillige Bookere", genre: "Metal", url: "https://beta2300.dk" },
   { venue: "Stengade", dist: "Nørrebro", crew: "Husets Frivillige Bookere", genre: "Punk", url: "https://stengade.dk" },
-  { venue: "ALICE", dist: "Nørrebro", crew: "Klang & Beton", genre: "Eksperimentelt", url: "https://alicecph.com" },
+  { venue: "Råhuset", dist: "Vesterbro", crew: "Husets Frivillige Bookere", genre: "Indie", url: "https://raahuset.dk" },
+  { venue: "Rust", dist: "Nørrebro", crew: "Husets Frivillige Bookere", genre: "Rap / Hip-Hop", url: "https://rust.dk" },
+  { venue: "ALICE", dist: "Nørrebro", crew: "Husets Frivillige Bookere", genre: "Eksperimentelt", url: "https://alicecph.com" },
   { venue: "Lille VEGA", dist: "Vesterbro", crew: "Husets Frivillige Bookere", genre: "Rock", url: "https://vega.dk" },
-  { venue: "Ideal Bar", dist: "Vesterbro", crew: "Husets Frivillige Bookere", genre: "Pop / R&B", url: "https://vega.dk" },
-  { venue: "Basement", dist: "Vesterbro", crew: "Husets Frivillige Bookere", genre: "Punk", url: "https://kk.dk" },
-  { venue: "RUST", dist: "Nørrebro", crew: "Husets Frivillige Bookere", genre: "Rock", url: "https://rust.dk" },
-  { venue: "BETA", dist: "Amager", crew: "Husets Frivillige Bookere", genre: "Metal", url: "https://amagerbio.dk" },
-  { venue: "Hotel Cecil", dist: "København K", crew: "Husets Frivillige Bookere", genre: "Pop / R&B", url: "https://hotelcecil.dk" },
-  { venue: "Drop Inn", dist: "København K", crew: "Husets Frivillige Bookere", genre: "Rock", url: "https://drop-inn.dk" },
-  { venue: "Lygten Station", dist: "Nordvest", crew: "Husets Frivillige Bookere", genre: "Punk", url: "https://kk.dk" },
-  { venue: "Richter", dist: "Storkøbenhavn", crew: "Husets Frivillige Bookere", genre: "Rock", url: "https://richter-gladsaxe.dk" },
-  { venue: "Kulturhuset Islands Brygge", dist: "Amager", crew: "Husets Frivillige Bookere", genre: "Singer-songwriter", url: "https://kk.dk" },
+  { venue: "Ideal Bar", dist: "Vesterbro", crew: "Husets Frivillige Bookere", genre: "Rap / Hip-Hop", url: "https://vega.dk" },
+  { venue: "Hotel Cecil", dist: "København K", crew: "Husets Frivillige Bookere", genre: "Singer-songwriter", url: "https://hotelcecil.dk" },
+  { venue: "Byhaven", dist: "København K", crew: "Husets Frivillige Bookere", genre: "Rock", url: "https://byhavenkbh.dk" },
+  { venue: "Basement", dist: "Vesterbro", crew: "Husets Frivillige Bookere", genre: "Punk", url: "https://basementkbh.dk" },
+  { venue: "Mayhem", dist: "Østerbro", crew: "Husets Frivillige Bookere", genre: "Eksperimentelt", url: "https://mayhemkbh.dk" },
+  { venue: "Underwerket", dist: "Valby", crew: "Husets Frivillige Bookere", genre: "Metal", url: "https://underwerket.dk" },
+  { venue: "Lygtens Kro", dist: "Nordvest", crew: "Husets Frivillige Bookere", genre: "Rock", url: "https://lygtenskro.dk" },
+  { venue: "Lygten Station", dist: "Nordvest", crew: "Husets Frivillige Bookere", genre: "Eksperimentelt", url: "https://lygtenstation.dk" },
+  { venue: "Templet", dist: "Storkøbenhavn", crew: "Husets Frivillige Bookere", genre: "Rock", url: "https://templet.dk" },
+  { venue: "Richter", dist: "Storkøbenhavn", crew: "Husets Frivillige Bookere", genre: "Metal", url: "https://richter-gladsaxe.dk" },
+  { venue: "Kulturhuset Islands Brygge", dist: "Amager", crew: "Husets Frivillige Bookere", genre: "Indie", url: "https://k-i-b.dk" },
+  { venue: "Bartof Station", dist: "Frederiksberg", crew: "Husets Frivillige Bookere", genre: "Singer-songwriter", url: "https://bartofstation.dk" },
+  { venue: "Drop Inn", dist: "København K", crew: "Husets Frivillige Bookere", genre: "Singer-songwriter", url: "https://drop-inn.dk" },
+  { venue: "H15 Scene", dist: "Vesterbro", crew: "Husets Frivillige Bookere", genre: "DJ / Club", url: "https://h15.dk" },
+  { venue: "Blågårds Apotek", dist: "Nørrebro", crew: "Husets Frivillige Bookere", genre: "Singer-songwriter", url: "https://blaagaardsapotek.dk" },
+  { venue: "Union", dist: "Nørrebro", crew: "Husets Frivillige Bookere", genre: "Jazz", url: "https://kk.dk" },
+  { venue: "Urban 13", dist: "Frederiksberg", crew: "Husets Frivillige Bookere", genre: "Rap / Hip-Hop", url: "https://urban13.dk" },
+  { venue: "Nemoland", dist: "Christiania", crew: "Husets Frivillige Bookere", genre: "Reggae / Dub", url: "https://nemoland.dk" },
+  { venue: "Huset-KBH / Stairway", dist: "Vanløse", crew: "Husets Frivillige Bookere", genre: "Metal", url: "https://kk.dk" },
   { venue: "Hangaren", dist: "Refshaleøen", crew: "Husets Frivillige Bookere", genre: "DJ / Club", url: "https://hangaren.dk" },
+  { venue: "Studenterhuset", dist: "København K", crew: "Husets Frivillige Bookere", genre: "Singer-songwriter", url: "https://studenterhuset.com" },
   { venue: "Den Grå Hal", dist: "Christiania", crew: "Husets Frivillige Bookere", genre: "Rock", url: "https://dengraahal.dk" },
   { venue: "Forbrændingen", dist: "Storkøbenhavn", crew: "Husets Frivillige Bookere", genre: "Rock", url: "https://forbraendingen.dk" },
   { venue: "Christianshavns Beboerhus", dist: "Christianshavn", crew: "Husets Frivillige Bookere", genre: "Eksperimentelt", url: "https://beboerhus.dk" },
-  { venue: "Studenterhuset", dist: "København K", crew: "Husets Frivillige Bookere", genre: "Singer-songwriter", url: "https://studenterhuset.com" },
-  { venue: "Templet", dist: "Storkøbenhavn", crew: "Husets Frivillige Bookere", genre: "Rock", url: "https://templet.dk" },
-  { venue: "Bartof Station", dist: "Frederiksberg", crew: "Husets Frivillige Bookere", genre: "Singer-songwriter", url: "https://bartofstation.dk" },
-  { venue: "H15 Scene", dist: "Vesterbro", crew: "Husets Frivillige Bookere", genre: "DJ / Club", url: "https://h15.dk" },
-  { venue: "Union", dist: "Nørrebro", crew: "Husets Frivillige Bookere", genre: "Singer-songwriter", url: "https://kk.dk" },
-  { venue: "Urban 13", dist: "Frederiksberg", crew: "Husets Frivillige Bookere", genre: "Rap / Hip-Hop", url: "https://urban13.dk" },
-  { venue: "Nemoland", dist: "Christiania", crew: "Husets Frivillige Bookere", genre: "Rock", url: "https://nemoland.dk" },
-  { venue: "MUVE Stage", dist: "Vesterbro", crew: "Husets Frivillige Bookere", genre: "Rock", url: "https://musikforeningenvesterbro.dk" },
-  { venue: "Underwerket", dist: "Valby", crew: "Husets Frivillige Bookere", genre: "Metal", url: "https://underwerket.dk" },
-  { venue: "Råhuset", dist: "Vesterbro", crew: "Husets Frivillige Bookere", genre: "Punk", url: "https://kk.dk" },
-  { venue: "Huset-KBH / Stairway", dist: "Vanløse", crew: "Husets Frivillige Bookere", genre: "Rock", url: "https://kk.dk" },
-  { venue: "Kraftwerket", dist: "Valby", crew: "Husets Frivillige Bookere", genre: "Punk", url: "https://kk.dk" },
-  { venue: "Byhaven", dist: "København K", crew: "Husets Frivillige Bookere", genre: "Rock", url: "https://byhavenkbh.dk" },
-  { venue: "Ungdomshuset (D61)", dist: "Nordvest", crew: "Husets Frivillige Bookere", genre: "Punk", url: "https://www.ungdomshuset.dk" },
-  { venue: "BRØK", dist: "Nordvest", crew: "Husets Frivillige Bookere", genre: "Singer-songwriter", url: "https://broek.kk.dk/kalender" }
-
+  { venue: "Ungdomshuset (D61)", dist: "Nordvest", crew: "Husets Frivillige Bookere", genre: "Punk", url: "https://ungdomshuset.dk" },
+  { venue: "BRØK", dist: "Nordvest", crew: "Husets Frivillige Bookere", genre: "Singer-songwriter", url: "https://kk.dk" }
 ];
-const months = {
+
+const MONTHS = {
   jan: "01", januar: "01", january: "01",
   feb: "02", februar: "02", february: "02",
   mar: "03", marts: "03", march: "03",
@@ -51,146 +51,220 @@ const months = {
   dec: "12", december: "12"
 };
 
+const BAD_TITLE = /^(READ MORE|LÆS MERE|MORE INFO|SE MERE|EKSTRA|EKSTRA KONCERT|EXTRA SHOW|KØB BILLET|KØB BILLETTER|BUY TICKETS?|TICKETS?|BILLETTER|UDSOLGT|SOLD OUT|AFLYST|CANCELLED|INFO|PROGRAM|KALENDER|CALENDAR|KONCERTER|CONCERTS|EVENTS?|202\d)$/i;
+
+function decodeHtml(str) {
+  return String(str || "")
+    .replace(/&amp;/g, "&").replace(/&#038;/g, "&").replace(/&quot;/g, '"')
+    .replace(/&#039;/g, "'").replace(/&#8211;/g, "-").replace(/&#8217;/g, "'")
+    .replace(/&nbsp;/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function guessGenre(txt, fallback) {
+  const t = txt.toLowerCase();
+  if (/\b(jazz|bebop|free jazz|swing|kvartet|quartet|trio)\b/.test(t)) return "Jazz";
+  if (/\b(punk|hardcore|crust|d-beat|post-punk|emo|screamo)\b/.test(t)) return "Punk";
+  if (/\b(metal|doom|sludge|stoner|black metal|death metal|thrash|grind)\b/.test(t)) return "Metal";
+  if (/\b(hip-hop|hiphop|rap|trap|grime)\b/.test(t)) return "Rap / Hip-Hop";
+  if (/\b(dj|club|techno|house|rave|klub|dubstep|drum and bass)\b/.test(t)) return "DJ / Club";
+  if (/\b(noise|ambient|avantgarde|eksperimentel|experimental|improv|drone)\b/.test(t)) return "Eksperimentelt";
+  if (/\b(reggae|dub|ska|dancehall)\b/.test(t)) return "Reggae / Dub";
+  if (/\b(pop|r&b|rnb|soul|funk)\b/.test(t)) return "Pop / R&B";
+  if (/\b(singer-songwriter|akustisk|acoustic|folk|vise|blues)\b/.test(t)) return "Singer-songwriter";
+  if (/\b(indie|shoegaze|alt-rock)\b/.test(t)) return "Indie";
+  return fallback || "Rock";
+}
+
+function parsePrice(txt) {
+  if (/gratis entr[eé]|free entry|fri entr[eé]|\bgratis\b|\bfree admission\b/i.test(txt)) return 0;
+  const m = txt.match(/(?:entr[eé]|pris|price|billet|ticket|forsalg|dør|door)?\s*:?\s*(\d{2,3})\s*(?:,-|kr\.?|dkk)/i);
+  if (m) {
+    const val = Number(m[1]);
+    if (val >= 0 && val <= 950) return val;
+  }
+  return undefined;
+}
 function parseDate(txt) {
   const now = new Date();
   const curY = now.getFullYear();
   const curM = now.getMonth() + 1;
-  let m = txt.match(/(\d{4})-(\d{2})-(\d{2})/);
-  if (m) return m[0];
-  m = txt.match(/(\d{1,2})[\.\/-](\d{1,2})[\.\/-](\d{2,4})/);
-  if (m) {
-    const y = m[3].length === 2 ? "20" + m[3] : m[3];
-    return `${y}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+
+  const iso = txt.match(/\b(202[6-9])-(\d{2})-(\d{2})\b/);
+  if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
+
+  const dmy = txt.match(/\b(\d{1,2})[.\-\/](\d{1,2})[.\-\/](202[6-9])\b/);
+  if (dmy) return `${dmy[3]}-${dmy[2].padStart(2, "0")}-${dmy[1].padStart(2, "0")}`;
+
+  const dmMonth = txt.match(/\b(\d{1,2})\.?\s*(januar|jan|februar|feb|marts|mar|april|apr|maj|may|juni|jun|juli|jul|august|aug|september|sept|sep|oktober|okt|oct|november|nov|december|dec)\.?\s*(202[6-9])?/i);
+  if (dmMonth) {
+    const day = dmMonth[1].padStart(2, "0");
+    const mon = MONTHS[dmMonth[2].toLowerCase()];
+    const yr = dmMonth[3] || (Number(mon) < curM - 1 ? String(curY + 1) : String(curY));
+    return `${yr}-${mon}-${day}`;
   }
-  const mPat = "(januar|jan|februar|feb|marts|march|mar|april|apr|maj|may|juni|june|jun|juli|july|jul|august|aug|september|sept|sep|oktober|october|okt|oct|november|nov|december|dec)";
-  m = txt.toLowerCase().match(new RegExp(`(\\d{1,2})\\.?\\s*${mPat}\\.?\\s*(\\d{4})?`));
-  if (m) {
-    const mo = months[m[2]];
-    const y = m[3] ? Number(m[3]) : (Number(mo) < curM - 1 ? curY + 1 : curY);
-    return `${y}-${mo}-${m[1].padStart(2, "0")}`;
+
+  const mdMonth = txt.match(/\b(january|jan|february|feb|march|mar|april|apr|may|june|jun|july|jul|august|aug|september|sept|sep|october|oct|november|nov|december|dec)\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s*(202[6-9])?/i);
+  if (mdMonth) {
+    const mon = MONTHS[mdMonth[1].toLowerCase()];
+    const day = mdMonth[2].padStart(2, "0");
+    const yr = mdMonth[3] || (Number(mon) < curM - 1 ? String(curY + 1) : String(curY));
+    return `${yr}-${mon}-${day}`;
   }
-  m = txt.toLowerCase().match(new RegExp(`${mPat}\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s*(\\d{4})?`));
-  if (m) {
-    const mo = months[m[1]];
-    const y = m[3] ? Number(m[3]) : (Number(mo) < curM - 1 ? curY + 1 : curY);
-    return `${y}-${mo}-${m[2].padStart(2, "0")}`;
+
+  const dmNum = txt.match(/\b(\d{1,2})\s*\/\s*(\d{1,2})\b/);
+  if (dmNum) {
+    const d = Number(dmNum[1]), m = Number(dmNum[2]);
+    if (d >= 1 && d <= 31 && m >= 1 && m <= 12) {
+      const yr = m < curM - 1 ? String(curY + 1) : String(curY);
+      return `${yr}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    }
   }
   return null;
 }
 
-function cleanTxt(raw) {
-  return raw.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#038;/g, "&").replace(/&quot;/g, '"').replace(/&#8211;|&ndash;/g, "-").replace(/\s+/g, " ").trim();
-}
+function extractTitle(blockHtml) {
+  const candidates = [];
+  const hMatches = [...blockHtml.matchAll(/<(?:h1|h2|h3|h4)[^>]*>([\s\S]*?)<\/(?:h1|h2|h3|h4)>/gi)];
+  for (const hm of hMatches) candidates.push(decodeHtml(hm[1]));
+  const aMatches = [...blockHtml.matchAll(/<a[^>]*>([\s\S]*?)<\/a>/gi)];
+  for (const am of aMatches) candidates.push(decodeHtml(am[1]));
+  const strongMatches = [...blockHtml.matchAll(/<(?:strong|b)[^>]*>([\s\S]*?)<\/(?:strong|b)>/gi)];
+  for (const sm of strongMatches) candidates.push(decodeHtml(sm[1]));
 
-const BAD_TITLES = /^(LÆS MERE|READ MORE|KØB BILLET|TICKETS|PROGRAM|INFO|KONCERT|EVENTS|GOOGLE CALENDAR|ICS|VIEW EVENT|SE EVENT|MORE INFO|SOLD OUT|UDSOLGT|INFO\/BILLETTER|INFO\/BILLETTER >|TICKETS AT THE DOOR|NYHED!|SHOW|COMEDY|LIVE|FLYTTET|VENTELISTE|FÅ BILLETTER|CONTINUE READING|READ MORE →|LÆS MERE HER|NÆSTE)$/;
-
-const handler = async function () {
-  const today = new Date().toISOString().slice(0, 10);
-  const maxDateObj = new Date();
-  maxDateObj.setMonth(maxDateObj.getMonth() + 3);
-  const maxDate = maxDateObj.toISOString().slice(0, 10);
-
-  const hdr = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates" };
-  let existing = [];
-  try {
-    const r = await fetch(`${SB_URL}/rest/v1/events?select=*`, { headers: hdr });
-    if (r.ok) existing = await r.json();
-  } catch (e) {}
-
-  const byKey = new Map();
-  existing.forEach(x => {
-    const k = `${(x.data?.venue || "").toLowerCase()}|${x.data?.date}|${(x.data?.title || "").toLowerCase().replace(/[^a-z0-9æøå]/g, "").slice(0, 16)}`;
-    byKey.set(k, x);
-  });
-
-  const htmlCache = new Map();
-  let added = 0;
-
-  for (const src of SOURCES) {
-    try {
-      let html = htmlCache.get(src.url);
-      if (html === undefined) {
-        const res = await fetch(src.url, { headers: { "User-Agent": "Mozilla/5.0 (compatible; KBH-Undergrund/1.0)" } });
-        html = res.ok ? await res.text() : "";
-        htmlCache.set(src.url, html);
-      }
-      if (!html) continue;
-
-      const blocks = html.match(/<(article|li|div|tr)[^>]*>[\s\S]{40,8000}?<\/\1>/gi) || [];
-
-      for (const b of blocks) {
-        if (src.venue === "Hotel Cecil" && /\bCOMEDY\b/i.test(b)) continue;
-        if (src.venue === "RUST" && /RUST NATKLUB/i.test(b)) continue;
-        if (src.venue === "Ungdomshuset (D61)" && /LEGESTUE|STYRKETRÆNING|MANDAGSMØDE|SPILCAFÉ|FOLKEKØKKEN/i.test(b)) continue;
-        if (src.venue === "BRØK" && /YOGA|KERAMIK|DREJEKURSUS|BABY|TUMLINGE|DUKKETEATER|LEGESTUE|BARSEL|OMVISNING|BILLEDVÆRKSTED|BRODERI|FARVEGRAFIK/i.test(b)) continue;
-        if (src.url === "https://vega.dk") {
-          if (/RUNDVISNING|VEGA BACKSTAGE/i.test(b)) continue;
-          if (src.venue === "Ideal Bar" && !/Ideal Bar/i.test(b)) continue;
-          if (src.venue === "Lille VEGA" && /Ideal Bar/i.test(b)) continue;
-        }
-
-        const d = parseDate(b);
-        if (!d || d < today || d > maxDate) continue;
-
-        let title = "";
-        const heads = b.match(/<(h[1-4]|a|strong)[^>]*>([\s\S]{3,140}?)<\/\1>/gi) || [];
-        for (const hTag of heads) {
-          const cand = cleanTxt(hTag).toUpperCase();
-          if (cand.length >= 3 && cand.length <= 90 && !BAD_TITLES.test(cand) && !/^\d{1,2}[\.\/-]\d{1,2}/.test(cand) && !/^(MAN|TIR|ONS|TOR|TORS|FRE|LØR|SØN|MON|TUE|WED|THU|FRI|SAT|SUN|JANUAR|FEBRUAR|MARTS)/i.test(cand)) {
-            title = cand;
-            break;
-          }
-        }
-        if (!title) continue;
-
-        const key = `${src.venue.toLowerCase()}|${d}|${title.toLowerCase().replace(/[^a-z0-9æøå]/g, "").slice(0, 16)}`;
-        const tm = b.match(/\b([01]\d|2[0-3])[:\.]([0-5]\d)\b/);
-        const time = tm ? `${tm[1]}:${tm[2]}` : "20:00";
-        const pm = b.match(/(?:dk|dkk)?\s*(\d{2,3})\s*(?:kr|dkk|,-)/i);
-        const price = /gratis|free entry|fri entr/i.test(b) ? 0 : (pm ? Number(pm[1]) : undefined);
-
-        let desc = "";
-        const ps = b.match(/<p[^>]*>([\s\S]{25,280}?)<\/p>/gi) || [];
-        for (const pTag of ps) {
-          const cand = cleanTxt(pTag);
-          if (cand.length >= 25 && cand.toLowerCase() !== title.toLowerCase() && !/^(døre|doors|entré|pris|kr\.|dkk|google calendar|posted on|\d{1,2}[\.:]\d{2})/i.test(cand)) {
-            desc = cand.slice(0, 220);
-            break;
-          }
-        }
-
-        const prev = byKey.get(key);
-        if (prev) {
-          if ((prev.data.price == null && price != null) || (!prev.data.desc && desc)) {
-            const updated = { ...prev.data, price: price != null ? price : prev.data.price, time: tm ? time : prev.data.time, desc: desc || prev.data.desc, descEn: desc || prev.data.descEn };
-            await fetch(`${SB_URL}/rest/v1/events`, { method: "POST", headers: hdr, body: JSON.stringify({ id: prev.id, data: updated }) });
-            byKey.set(key, { id: prev.id, data: updated });
-          }
-          continue;
-        }
-
-        const id = Date.now() + Math.floor(Math.random() * 100000);
-        const ev = { id, date: d, time, title, venue: src.venue, dist: src.dist, crew: src.crew, genre: src.genre, feat: false, url: src.url, desc, descEn: desc };
-        if (price != null) ev.price = price;
-
-        await fetch(`${SB_URL}/rest/v1/events`, { method: "POST", headers: hdr, body: JSON.stringify({ id, data: ev }) });
-        byKey.set(key, { id, data: ev });
-        added++;
-      }
-    } catch (e) {}
-  }
-
-  const cutObj = new Date();
-  cutObj.setDate(cutObj.getDate() - 7);
-  const cutDate = cutObj.toISOString().slice(0, 10);
-  for (const x of existing) {
-    if (x.data?.date && x.data.date < cutDate) {
-      await fetch(`${SB_URL}/rest/v1/events?id=eq.${x.id}`, { method: "DELETE", headers: hdr });
+  for (const c of candidates) {
+    const clean = c.replace(/^[\d.\-\/\s:|•★]+/, "").trim();
+    if (clean.length >= 2 && clean.length <= 95 && !BAD_TITLE.test(clean) && !/^\d{1,2}[:.]\d{2}$/.test(clean)) {
+      return clean.toUpperCase();
     }
   }
+  return null;
+}
 
-  return { statusCode: 200, body: JSON.stringify({ ok: true, added }) };
+async function fetchWithTimeout(url, ms = 4500) {
+  const ctrl = new AbortController();
+  const id = setTimeout(() => ctrl.abort(), ms);
+  try {
+    const res = await fetch(url, {
+      signal: ctrl.signal,
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; KBHUndergrundBot/2.0)" }
+    });
+    if (!res.ok) return "";
+    return await res.text();
+  } catch {
+    return "";
+  } finally {
+    clearTimeout(id);
+  }
+}
+
+async function scrapeSource(src) {
+  const html = await fetchWithTimeout(src.url, 4800);
+  if (!html) return [];
+
+  const today = new Date().toISOString().slice(0, 10);
+  const maxDate = new Date(Date.now() + 120 * 86400000).toISOString().slice(0, 10);
+  const blocks = html.split(/<(?:article|li|tr|div[^>]+(?:event|show|concert|program|item|card|row|entry))[^>]*>/i).slice(1, 90);
+  const found = [];
+
+  for (const b of blocks) {
+    if (b.length > 6000) continue;
+    const plain = decodeHtml(b);
+    if (plain.length < 12) continue;
+
+    if (src.venue === "Ungdomshuset (D61)" && /LEGESTUE|STYRKETRÆNING|MANDAGSMØDE|SPILCAFÉ|FOLKEKØKKEN/i.test(plain)) continue;
+   if (src.venue === "BRØK"&& /YOGA|KERAMIK|DREJEKURSUS|BABY|TUMLINGE|DUKKETEATER|LEGESTUE|BARSEL|OMVISNING|BILLEDVÆRKSTED|BRODERI|FARVEGRAFIK|QUIZ|BØRN|BARN|FAMILIE|RYTMIK|KREAVÆRKSTED|HØJTLÆSNING|EVENTYR|FASTELAVN|JULEKLIP/i.test(plain)) continue;
+
+    const date = parseDate(plain);
+    if (!date || date < today || date > maxDate) continue;
+
+    const title = extractTitle(b);
+    if (!title) continue;
+
+    if ((src.venue === "Lille VEGA" || src.venue === "Ideal Bar") && /store vega/i.test(plain)) continue;
+    if (src.venue === "Lille VEGA" && /ideal bar/i.test(plain)) continue;
+    if (src.venue === "Ideal Bar" && /lille vega/i.test(plain)) continue;
+
+    const tm = plain.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);
+    const time = tm ? `${tm[1].padStart(2, "0")}:${tm[2]}` : "20:00";
+
+    const hrefM = b.match(/<a[^>]+href=["']([^"'#]+)["']/i);
+    let eventUrl = src.url;
+    if (hrefM) {
+      try { eventUrl = new URL(hrefM[1], src.url).href; } catch {}
+    }
+
+    let price = parsePrice(plain);
+    found.push({
+      date, time, title, venue: src.venue, dist: src.dist,
+      crew: src.crew, genre: guessGenre(plain, src.genre),
+      price, url: eventUrl, desc: "", descEn: ""
+    });
+  }
+
+  const needPrice = found.filter(e => e.price === undefined && e.url && e.url !== src.url).slice(0, 4);
+  await Promise.all(needPrice.map(async ev => {
+    const subHtml = await fetchWithTimeout(ev.url, 2500);
+    if (subHtml) {
+      const p = parsePrice(decodeHtml(subHtml));
+      if (p !== undefined) ev.price = p;
+    }
+  }));
+
+  return found;
+}
+
+exports.handler = async () => {
+  try {
+    const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
+    const { data: existingRows } = await sb.from("events").select("id,data");
+    const existing = (existingRows || []).map(r => r.data).filter(Boolean);
+
+    const scrapedAll = [];
+    for (let i = 0; i < SOURCES.length; i += 6) {
+      const batch = SOURCES.slice(i, i + 6);
+      const res = await Promise.all(batch.map(s => scrapeSource(s)));
+      res.forEach(list => scrapedAll.push(...list));
+    }
+
+    const seenKey = new Set();
+    const uniqueScraped = [];
+    for (const ev of scrapedAll) {
+      const normTitle = ev.title.replace(/[^A-Z0-9ÆØÅ]/g, "").slice(0, 14);
+      const key = `${ev.venue}|${ev.date}|${normTitle}`;
+      if (seenKey.has(key)) continue;
+      seenKey.add(key);
+      uniqueScraped.push(ev);
+    }
+
+    let added = 0;
+    const toUpsert = [];
+    for (const ev of uniqueScraped) {
+      const norm = ev.title.replace(/[^A-Z0-9ÆØÅ]/g, "").slice(0, 12);
+      const match = existing.find(x =>
+        x.venue === ev.venue && x.date === ev.date &&
+        x.title.toUpperCase().replace(/[^A-Z0-9ÆØÅ]/g, "").slice(0, 12) === norm
+      );
+      if (match) {
+        if (match.price === undefined && ev.price !== undefined) {
+          match.price = ev.price;
+          toUpsert.push({ id: match.id, data: match });
+        }
+      } else {
+        const id = Date.now() + Math.floor(Math.random() * 100000) + added;
+        toUpsert.push({ id, data: { id, ...ev } });
+        added++;
+      }
+    }
+
+    if (toUpsert.length > 0) {
+      await sb.from("events").upsert(toUpsert);
+    }
+
+    return {
+      statusCode: 200,
+      body: JSON.stringify({ ok: true, scraped: uniqueScraped.length, added, updated: toUpsert.length - added })
+    };
+  } catch (err) {
+    return { statusCode: 500, body: JSON.stringify({ error: err.message }) };
+  }
 };
-
-exports.handler = handler;
-exports.config = { schedule: "0 3 * * *" };

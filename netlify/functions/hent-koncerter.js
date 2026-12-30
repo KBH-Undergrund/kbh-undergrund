@@ -51,7 +51,7 @@ const MONTHS = {
   dec: "12", december: "12"
 };
 
-const BAD_TITLE = /^(READ MORE|LÆS MERE|MORE INFO|SE MERE|EKSTRA|EKSTRA KONCERT|EXTRA SHOW|KØB BILLET|KØB BILLETTER|BUY TICKETS?|TICKETS?|BILLETTER|UDSOLGT|SOLD OUT|AFLYST|CANCELLED|INFO|PROGRAM|KALENDER|CALENDAR|KONCERTER|CONCERTS|EVENTS?|202\d)$/i;
+const BAD_TITLE = /^(READ MORE|LÆS MERE|MORE INFO|SE MERE|EKSTRA|EKSTRA KONCERT|EXTRA SHOW|KØB BILLET|KØB BILLETTER|BUY TICKETS?|TICKETS?|BILLETTER|UDSOLGT|SOLD OUT|AFLYST|CANCELLED|INFO|PROGRAM|KALENDER|CALENDAR|KONCERTER|CONCERTS|EVENTS?|202\d)[\s→»>]*$/i;
 
 function decodeHtml(str) {
   return String(str || "")
@@ -62,16 +62,16 @@ function decodeHtml(str) {
 
 function guessGenre(txt, fallback) {
   const t = txt.toLowerCase();
-  if (/\b(jazz|bebop|free jazz|swing|kvartet|quartet|trio)\b/.test(t)) return "Jazz";
-  if (/\b(punk|hardcore|crust|d-beat|post-punk|emo|screamo)\b/.test(t)) return "Punk";
-  if (/\b(metal|doom|sludge|stoner|black metal|death metal|thrash|grind)\b/.test(t)) return "Metal";
-  if (/\b(hip-hop|hiphop|rap|trap|grime)\b/.test(t)) return "Rap / Hip-Hop";
-  if (/\b(dj|club|techno|house|rave|klub|dubstep|drum and bass)\b/.test(t)) return "DJ / Club";
-  if (/\b(noise|ambient|avantgarde|eksperimentel|experimental|improv|drone)\b/.test(t)) return "Eksperimentelt";
-  if (/\b(reggae|dub|ska|dancehall)\b/.test(t)) return "Reggae / Dub";
-  if (/\b(pop|r&b|rnb|soul|funk)\b/.test(t)) return "Pop / R&B";
-  if (/\b(singer-songwriter|akustisk|acoustic|folk|vise|blues)\b/.test(t)) return "Singer-songwriter";
-  if (/\b(indie|shoegaze|alt-rock)\b/.test(t)) return "Indie";
+  if (/\b(jazz|bebop|free jazz|swing|kvartet|quartet|trio|big band)\b/.test(t)) return "Jazz";
+  if (/\b(punk|hardcore|crust|d-beat|post-punk|emo|screamo|ska-punk|rot away|lifesick|eyes)\b/.test(t)) return "Punk";
+  if (/\b(metal|doom|sludge|stoner|black metal|death metal|thrash|grind|metalcore|deathcore|heavy|power metal|melodeath|speed metal|groovemetal|pitchblack|wasted|baest|artillery|konvent|cabal|neckbreakker|hatesphere|ildisposed|livløs|slægt|afsky|orm|undergang|phrenelith|hyperdontia|bersærk)\b/.test(t)) return "Metal";
+  if (/\b(hip-hop|hiphop|rap|trap|grime|boom bap)\b/.test(t)) return "Rap / Hip-Hop";
+  if (/\b(dj|club|techno|house|rave|klub|dubstep|drum and bass|dnb|trance|electro)\b/.test(t)) return "DJ / Club";
+  if (/\b(noise|ambient|avantgarde|eksperimentel|experimental|improv|drone|modular)\b/.test(t)) return "Eksperimentelt";
+  if (/\b(reggae|dub|ska|dancehall|roots)\b/.test(t)) return "Reggae / Dub";
+  if (/\b(pop|r&b|rnb|soul|funk|synthpop)\b/.test(t)) return "Pop / R&B";
+  if (/\b(singer-songwriter|akustisk|acoustic|folk|vise|blues|americana|country)\b/.test(t)) return "Singer-songwriter";
+  if (/\b(indie|shoegaze|alt-rock|dream pop|britpop)\b/.test(t)) return "Indie";
   return fallback || "Rock";
 }
 
@@ -157,22 +157,60 @@ async function fetchWithTimeout(url, ms = 4500) {
   }
 }
 
+function extractJsonLdEvents(html, src, today, maxDate) {
+  const out = [];
+  const scripts = [...html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
+  for (const s of scripts) {
+    try {
+      const parsed = JSON.parse(s[1].trim());
+      const items = Array.isArray(parsed) ? parsed : (parsed["@graph"] ? parsed["@graph"] : [parsed]);
+      for (const it of items) {
+        if (!it || !/Event/i.test(String(it["@type"] || ""))) continue;
+        const start = String(it.startDate || "");
+        const date = start.slice(0, 10);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < today || date > maxDate) continue;
+        const title = decodeHtml(it.name || "").toUpperCase();
+        if (!title || BAD_TITLE.test(title)) continue;
+        const fullTxt = `${title} ${decodeHtml(it.description || "")}`;
+        if ((src.venue === "Lille VEGA" || src.venue === "Ideal Bar") && /store vega/i.test(fullTxt)) continue;
+        if (src.venue === "Lille VEGA" && /ideal bar/i.test(fullTxt)) continue;
+        if (src.venue === "Ideal Bar" && /lille vega/i.test(fullTxt)) continue;
+        const timeM = start.match(/T(\d{2}:\d{2})/);
+        const time = timeM ? timeM[1] : "20:00";
+        let price = undefined;
+        const offers = Array.isArray(it.offers) ? it.offers[0] : it.offers;
+        if (offers && offers.price !== undefined && !Number.isNaN(Number(offers.price))) {
+          price = Number(offers.price);
+        }
+        out.push({
+          date, time, title, venue: src.venue, dist: src.dist,
+          crew: src.crew, genre: guessGenre(fullTxt, src.genre),
+          price, url: it.url || src.url, desc: "", descEn: ""
+        });
+      }
+    } catch {}
+  }
+  return out;
+}
+
 async function scrapeSource(src) {
-  const html = await fetchWithTimeout(src.url, 4800);
+  const html = await fetchWithTimeout(src.url, 5000);
   if (!html) return [];
 
   const today = new Date().toISOString().slice(0, 10);
   const maxDate = new Date(Date.now() + 120 * 86400000).toISOString().slice(0, 10);
-  const blocks = html.split(/<(?:article|li|tr|div[^>]+(?:event|show|concert|program|item|card|row|entry))[^>]*>/i).slice(1, 90);
-  const found = [];
+  const found = extractJsonLdEvents(html, src, today, maxDate);
+
+  const blocks = html.split(/<(?:article|section|li|tr|div[^>]+(?:event|show|concert|program|item|card|row|entry|post|grid|list)|a[^>]+href=["'][^"']*(?:event|show|concert|program|arrangement|kalender)[^"']*["'])[^>]*>/i).slice(1, 140);
 
   for (const b of blocks) {
-    if (b.length > 6000) continue;
-    const plain = decodeHtml(b);
-    if (plain.length < 12) continue;
+    if (b.length > 7500) continue;
+    const dtAttr = b.match(/datetime=["'](202[6-9]-\d{2}-\d{2})/i);
+    const plain = (dtAttr ? dtAttr[1] + " " : "") + decodeHtml(b);
+    if (plain.length < 10) continue;
 
     if (src.venue === "Ungdomshuset (D61)" && /LEGESTUE|STYRKETRÆNING|MANDAGSMØDE|SPILCAFÉ|FOLKEKØKKEN/i.test(plain)) continue;
-   if (src.venue === "BRØK"&& /YOGA|KERAMIK|DREJEKURSUS|BABY|TUMLINGE|DUKKETEATER|LEGESTUE|BARSEL|OMVISNING|BILLEDVÆRKSTED|BRODERI|FARVEGRAFIK|QUIZ|BØRN|BARN|FAMILIE|RYTMIK|KREAVÆRKSTED|HØJTLÆSNING|EVENTYR|FASTELAVN|JULEKLIP/i.test(plain)) continue;
+    if (src.venue === "BRØK" && /YOGA|KERAMIK|DREJEKURSUS|BABY|TUMLINGE|DUKKETEATER|LEGESTUE|BARSEL|OMVISNING|BILLEDVÆRKSTED|BRODERI|FARVEGRAFIK|QUIZ|BØRN|BARN|FAMILIE|RYTMIK|KREAVÆRKSTED|HØJTLÆSNING|EVENTYR|FASTELAVN|JULEKLIP/i.test(plain)) continue;
 
     const date = parseDate(plain);
     if (!date || date < today || date > maxDate) continue;
@@ -184,8 +222,9 @@ async function scrapeSource(src) {
     if (src.venue === "Lille VEGA" && /ideal bar/i.test(plain)) continue;
     if (src.venue === "Ideal Bar" && /lille vega/i.test(plain)) continue;
 
-    const tm = plain.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);
-    const time = tm ? `${tm[1].padStart(2, "0")}:${tm[2]}` : "20:00";
+    const cleanTimeTxt = plain.replace(/\b202[6-9]\b/g, "");
+    const tm = cleanTimeTxt.match(/(?:kl\.?|doors?|døre(?:ne)?|start|show)?\s*\b([01]\d|2[0-3]):([0-5]\d)\b/i);
+    const time = tm ? `${tm[1]}:${tm[2]}` : "20:00";
 
     const hrefM = b.match(/<a[^>]+href=["']([^"'#]+)["']/i);
     let eventUrl = src.url;
@@ -201,12 +240,14 @@ async function scrapeSource(src) {
     });
   }
 
-  const needPrice = found.filter(e => e.price === undefined && e.url && e.url !== src.url).slice(0, 4);
-  await Promise.all(needPrice.map(async ev => {
-    const subHtml = await fetchWithTimeout(ev.url, 2500);
+  const needDetail = found.filter(e => e.price === undefined && e.url && e.url !== src.url).slice(0, 6);
+  await Promise.all(needDetail.map(async ev => {
+    const subHtml = await fetchWithTimeout(ev.url, 2600);
     if (subHtml) {
-      const p = parsePrice(decodeHtml(subHtml));
+      const subPlain = decodeHtml(subHtml);
+      const p = parsePrice(subPlain);
       if (p !== undefined) ev.price = p;
+      ev.genre = guessGenre(`${ev.title} ${subPlain.slice(0, 1800)}`, ev.genre);
     }
   }));
 
@@ -250,7 +291,10 @@ exports.handler = async () => {
           toUpsert.push({ id: match.id, data: match });
         }
       } else {
-        const id = Date.now() + Math.floor(Math.random() * 100000) + added;
+        const slug = `${ev.venue}_${ev.date}_${norm}`;
+let h = 0;
+for (let c = 0; c < slug.length; c++) h = ((h << 5) - h + slug.charCodeAt(c)) | 0;
+const id = Math.abs(h) + 1000000;
         toUpsert.push({ id, data: { id, ...ev } });
         added++;
       }

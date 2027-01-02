@@ -1,5 +1,3 @@
-const { createClient } = require("@supabase/supabase-js");
-
 const SOURCES = [
   { venue: "Loppen", dist: "Christiania", crew: "Husets Frivillige Bookere", genre: "Rock", url: "https://loppen.dk" },
   { venue: "Beta", dist: "Amager", crew: "Husets Frivillige Bookere", genre: "Metal", url: "https://beta2300.dk" },
@@ -256,9 +254,18 @@ async function scrapeSource(src) {
 
 exports.handler = async () => {
   try {
-    const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
-    const { data: existingRows } = await sb.from("events").select("id,data");
-    const existing = (existingRows || []).map(r => r.data).filter(Boolean);
+    const sbUrl = process.env.SUPABASE_URL;
+    const sbKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const headers = {
+      apikey: sbKey,
+      Authorization: `Bearer ${sbKey}`,
+      "Content-Type": "application/json",
+      Prefer: "resolution=merge-duplicates"
+    };
+
+    const getRes = await fetch(`${sbUrl}/rest/v1/events?select=id,data`, { headers });
+    const existingRows = getRes.ok ? await getRes.json() : [];
+    const existing = (Array.isArray(existingRows) ? existingRows : []).map(r => r.data).filter(Boolean);
 
     const scrapedAll = [];
     for (let i = 0; i < SOURCES.length; i += 6) {
@@ -292,16 +299,21 @@ exports.handler = async () => {
         }
       } else {
         const slug = `${ev.venue}_${ev.date}_${norm}`;
-let h = 0;
-for (let c = 0; c < slug.length; c++) h = ((h << 5) - h + slug.charCodeAt(c)) | 0;
-const id = Math.abs(h) + 1000000;
+        let h = 0;
+        for (let c = 0; c < slug.length; c++) h = ((h << 5) - h + slug.charCodeAt(c)) | 0;
+        const id = Math.abs(h) + 1000000;
         toUpsert.push({ id, data: { id, ...ev } });
         added++;
       }
     }
 
     if (toUpsert.length > 0) {
-      await sb.from("events").upsert(toUpsert);
+      const upRes = await fetch(`${sbUrl}/rest/v1/events`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(toUpsert)
+      });
+      if (!upRes.ok) throw new Error(await upRes.text());
     }
 
     return {

@@ -1,9 +1,9 @@
 const SOURCES = [
-  { venue: "Loppen", dist: "Christiania", crew: "Husets Frivillige Bookere", genre: "Rock", url: "https://loppen.dk" },
-  { venue: "Beta", dist: "Amager", crew: "Husets Frivillige Bookere", genre: "Metal", url: "https://beta2300.dk" },
-  { venue: "Stengade", dist: "Nørrebro", crew: "Husets Frivillige Bookere", genre: "Punk", url: "https://stengade.dk" },
-  { venue: "Råhuset", dist: "Vesterbro", crew: "Husets Frivillige Bookere", genre: "Indie", url: "https://raahuset.dk" },
-  { venue: "Rust", dist: "Nørrebro", crew: "Husets Frivillige Bookere", genre: "Rap / Hip-Hop", url: "https://rust.dk" },
+  { venue: "Loppen", dist: "Christiania", crew: "Husets Frivillige Bookere", genre: "Rock", url: "https://loppen.dk/kalender" },
+  { venue: "Beta", dist: "Amager", crew: "Husets Frivillige Bookere", genre: "Metal", url: "https://beta2300.dk/program" },
+  { venue: "Stengade", dist: "Nørrebro", crew: "Husets Frivillige Bookere", genre: "Punk", url: "https://stengade.dk/program" },
+  { venue: "Råhuset", dist: "Vesterbro", crew: "Husets Frivillige Bookere", genre: "Indie", url: "https://raahuset.dk/program" },
+  { venue: "Rust", dist: "Nørrebro", crew: "Husets Frivillige Bookere", genre: "Rap / Hip-Hop", url: "https://rust.dk/koncerter" },
   { venue: "ALICE", dist: "Nørrebro", crew: "Husets Frivillige Bookere", genre: "Eksperimentelt", url: "https://alicecph.com" },
   { venue: "Lille VEGA", dist: "Vesterbro", crew: "Husets Frivillige Bookere", genre: "Rock", url: "https://vega.dk" },
   { venue: "Ideal Bar", dist: "Vesterbro", crew: "Husets Frivillige Bookere", genre: "Rap / Hip-Hop", url: "https://vega.dk" },
@@ -21,17 +21,17 @@ const SOURCES = [
   { venue: "Drop Inn", dist: "København K", crew: "Husets Frivillige Bookere", genre: "Singer-songwriter", url: "https://drop-inn.dk" },
   { venue: "H15 Scene", dist: "Vesterbro", crew: "Husets Frivillige Bookere", genre: "DJ / Club", url: "https://h15.dk" },
   { venue: "Blågårds Apotek", dist: "Nørrebro", crew: "Husets Frivillige Bookere", genre: "Singer-songwriter", url: "https://blaagaardsapotek.dk" },
-  { venue: "Union", dist: "Nørrebro", crew: "Husets Frivillige Bookere", genre: "Jazz", url: "https://kk.dk" },
+  { venue: "Union", dist: "Nørrebro", crew: "Husets Frivillige Bookere", genre: "Jazz", url: "https://union.kk.dk/kalender" },
   { venue: "Urban 13", dist: "Frederiksberg", crew: "Husets Frivillige Bookere", genre: "Rap / Hip-Hop", url: "https://urban13.dk" },
   { venue: "Nemoland", dist: "Christiania", crew: "Husets Frivillige Bookere", genre: "Reggae / Dub", url: "https://nemoland.dk" },
-  { venue: "Huset-KBH / Stairway", dist: "Vanløse", crew: "Husets Frivillige Bookere", genre: "Metal", url: "https://kk.dk" },
+  { venue: "Huset-KBH / Stairway", dist: "Vanløse", crew: "Husets Frivillige Bookere", genre: "Metal", url: "https://huset.kk.dk/kalender" },
   { venue: "Hangaren", dist: "Refshaleøen", crew: "Husets Frivillige Bookere", genre: "DJ / Club", url: "https://hangaren.dk" },
   { venue: "Studenterhuset", dist: "København K", crew: "Husets Frivillige Bookere", genre: "Singer-songwriter", url: "https://studenterhuset.com" },
   { venue: "Den Grå Hal", dist: "Christiania", crew: "Husets Frivillige Bookere", genre: "Rock", url: "https://dengraahal.dk" },
   { venue: "Forbrændingen", dist: "Storkøbenhavn", crew: "Husets Frivillige Bookere", genre: "Rock", url: "https://forbraendingen.dk" },
   { venue: "Christianshavns Beboerhus", dist: "Christianshavn", crew: "Husets Frivillige Bookere", genre: "Eksperimentelt", url: "https://beboerhus.dk" },
-  { venue: "Ungdomshuset (D61)", dist: "Nordvest", crew: "Husets Frivillige Bookere", genre: "Punk", url: "https://ungdomshuset.dk" },
-  { venue: "BRØK", dist: "Nordvest", crew: "Husets Frivillige Bookere", genre: "Singer-songwriter", url: "https://kk.dk" }
+  { venue: "Ungdomshuset (D61)", dist: "Nordvest", crew: "Husets Frivillige Bookere", genre: "Punk", url: "https://ungdomshuset.dk/kalender" },
+  { venue: "BRØK", dist: "Nordvest", crew: "Husets Frivillige Bookere", genre: "Singer-songwriter", url: "https://broek.kk.dk/kalender" }
 ];
 
 const MONTHS = {
@@ -70,6 +70,7 @@ function guessGenre(txt, fallback) {
   if (/\b(pop|r&b|rnb|soul|funk|synthpop)\b/.test(t)) return "Pop / R&B";
   if (/\b(singer-songwriter|akustisk|acoustic|folk|vise|blues|americana|country)\b/.test(t)) return "Singer-songwriter";
   if (/\b(indie|shoegaze|alt-rock|dream pop|britpop)\b/.test(t)) return "Indie";
+  if (/\b(alterlatino|latin|cumbia|salsa|afrobeat|world|balkan|flamenco|klezmer)\b/.test(t)) return "Andet";
   return fallback || "Rock";
 }
 
@@ -293,10 +294,10 @@ exports.handler = async () => {
         x.title.toUpperCase().replace(/[^A-Z0-9ÆØÅ]/g, "").slice(0, 12) === norm
       );
       if (match) {
-        if (match.price === undefined && ev.price !== undefined) {
-          match.price = ev.price;
-          toUpsert.push({ id: match.id, data: match });
-        }
+        match.genre = ev.genre;
+        match.time = ev.time;
+        if (ev.price !== undefined) match.price = ev.price;
+        toUpsert.push({ id: match.id, data: match });
       } else {
         const slug = `${ev.venue}_${ev.date}_${norm}`;
         let h = 0;
@@ -306,7 +307,13 @@ exports.handler = async () => {
         added++;
       }
     }
-
+    const validIds = new Set(toUpsert.map(r => r.id));
+    const staleBotIds = (existingRows || [])
+      .filter(r => r.data && r.data.crew === "Husets Frivillige Bookere" && !r.data.featured && !validIds.has(r.id))
+      .map(r => r.id);
+    if (staleBotIds.length > 0 && uniqueScraped.length >= 15) {
+      await fetch(`${sbUrl}/rest/v1/events?id=in.(${staleBotIds.join(",")})`, { method: "DELETE", headers });
+    }
     if (toUpsert.length > 0) {
       const upRes = await fetch(`${sbUrl}/rest/v1/events`, {
         method: "POST",
